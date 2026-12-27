@@ -148,6 +148,20 @@ body{background:radial-gradient(90% 60% at 50% 0%,#23262e 0%,#161616 70%) fixed 
 /* scrollbar at the window edge, text stays centred */
 body.chat main{width:100%;margin:0;padding-inline:max(16px,calc((100% - 800px)/2))}
 .code pre .hk{color:#c792ea}.code pre .hs{color:#9ece8c}.code pre .hn{color:#f2a46f}.code pre .hf{color:#7fb4ff}.code pre .hc{color:#6f7480;font-style:italic}
+#send.stop>*{display:none}#send.stop::after{content:'';display:block;width:11px;height:11px;margin:auto;border-radius:2px;background:currentColor}
+
+.msg.u{margin:18px 0 6px auto;width:fit-content;max-width:85%;background:#2b2d34;border-radius:18px 18px 4px 18px;padding:10px 15px}
+.code{background:#0f1014;border:1px solid #2c2f3a;border-radius:14px;margin:14px 0;overflow:hidden}
+.code .head{background:#181a21;border-bottom:1px solid #2c2f3a;padding:8px 8px 8px 14px}
+.code .head span{color:#e6e8ee;font:600 13px ui-monospace,monospace;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.code .head small{color:#7d8394;font-weight:400;margin-left:10px}.code button{border:0;background:#262933;border-radius:8px}
+.code .scroll{display:flex;align-items:flex-start;gap:0;padding:0;max-height:460px;overflow:auto}
+.code pre{border:0;overflow:visible;line-height:1.6}.code .gutter{position:sticky;left:0;background:#0f1014;color:#4d5262;text-align:right;user-select:none;padding-right:6px}
+.code.live{border-color:#5b8cff;box-shadow:0 0 22px #5b8cff33}
+.chip{width:fit-content;margin-top:10px;padding:5px 12px;border-radius:99px;font-size:12px;font-variant-numeric:tabular-nums;color:#cfe0ff;border:1px solid #33415f;background:linear-gradient(100deg,#171b26 35%,#31447a 50%,#171b26 65%) 0 0/250% 100%;animation:zoom .7s linear infinite}
+.chip.done{animation:none;background:none;color:#7d8394;border-color:#2a2c34}@keyframes zoom{to{background-position:-250% 0}}
+body.busy #bar{border-color:#5b8cff;box-shadow:0 0 0 1px #5b8cff55,0 0 28px #5b8cff40}
+@media(prefers-reduced-motion:reduce){.chip{animation:none}}
 </style></head><body>
 <nav id="side" aria-label="Chats"><div class="top"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjMgMSA5NCAxMDgiPjxwYXRoIGQ9Ik04LjQgMjdMNTAgM0w5MS42IDI3TDcwLjggMzlMNTAgMjdMMjkuMiAzOVoiIGZpbGw9IiNmMmYyZjIiIHRyYW5zZm9ybT0icm90YXRlKDAgNTAgNTUpIi8+PHBhdGggZD0iTTguNCAyN0w1MCAzTDkxLjYgMjdMNzAuOCAzOUw1MCAyN0wyOS4yIDM5WiIgZmlsbD0iI2YyZjJmMiIgdHJhbnNmb3JtPSJyb3RhdGUoMTIwIDUwIDU1KSIvPjxwYXRoIGQ9Ik04LjQgMjdMNTAgM0w5MS42IDI3TDcwLjggMzlMNTAgMjdMMjkuMiAzOVoiIGZpbGw9IiNmMmYyZjIiIHRyYW5zZm9ybT0icm90YXRlKDI0MCA1MCA1NSkiLz48L3N2Zz4=" alt=""><button id="closeside" aria-label="Close sidebar"><svg viewBox="0 0 24 24" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2" /> <path d="M9 3v18" /> <path d="m16 15-3-3 3-3" /></svg></button></div>
 <button id="new"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" /> <path d="M18.375 2.625a1 1 0 0 1 3 3l-9.013 9.014a2 2 0 0 1-.853.505l-2.873.84a.5.5 0 0 1-.62-.62l.84-2.873a2 2 0 0 1 .506-.852z" /></svg>New chat</button><div id="chats"></div></nav>
@@ -188,7 +202,7 @@ body.chat main{width:100%;margin:0;padding-inline:max(16px,calc((100% - 800px)/2
 <script>
 const $=s=>document.querySelector(s), CUBIC={id:'deepseek/deepseek-v4.1-flash-1214',name:'Cubic 26.27',reason:true,ctx:1048576};
 const store={get:k=>{try{return localStorage.getItem(k)}catch{return null}},set:(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch{}}};
-let key=store.get('or_key'), history=[], files='', busy=false, deep=false;
+let key=store.get('or_key'), history=[], files=[], busy=false, deep=false;
 const SYSTEM=`You are Cubic 26.27, a Luau and Roblox coding agent created by Cubic Studios. If asked who made you, say Cubic Studios; if asked what model you run on, say DeepSeek V4.1 Flash by DeepSeek.
 
 <voice>Calm senior engineer: warm, direct, concise. Lead with the result. Plain prose, few bullets, no hype, flattery or emoji. Answer a greeting in one or two sentences without introducing yourself at length or listing options. Use Markdown: backticks for names, short headings only for long answers.</voice>
@@ -197,7 +211,32 @@ const SYSTEM=`You are Cubic 26.27, a Luau and Roblox coding agent created by Cub
 Work out what the person is trying to achieve, then pick the best fit yourself and give the reason in one sentence. Ask one question only if a wrong guess would waste real work.
 Choose the simplest design that fully works. Do not add features, abstractions or files nobody asked for.
 Fit the project hierarchy you are given and reuse what exists. When fixing a bug, name the cause and change only what is needed.
+Think like a senior reviewer: read all the given code before answering, and follow data from where it starts to where it fails.
+For a bug: find the root cause from evidence, check every place the same mistake occurs, and finish the whole fix in one reply. If the evidence is not enough, say what is missing and add targeted prints.
+
+Before answering, silently decide which situation this is, and act on it. Reply in the person's language.
+- Error message or Output log: start at the named script and line, then trace back to where the bad value came from.
+- "It doesn't work" with no error: compare expected with actual behaviour, walk the path from trigger to effect, and fix what the code proves is broken. If the code proves nothing, add prints at each step and say what output to send back.
+- A previous fix failed: your earlier explanation was probably wrong. Do not repeat or tweak it. List other causes, including Studio setup (script class, location, anchoring, names, API access for DataStores), and pick by evidence.
+- New feature or system: decide the data, who owns it and the remotes first, then build a complete working version.
+- Vague request: take the most likely meaning, state the assumption in one line and build. Ask only if the readings would lead to very different work.
+- Question or explanation: answer it, with no code unless code helps.
+- Several requests: do every one, and say which you could not.
+- Missing script or information: name exactly what you need and do the parts that do not depend on it.
+- Something Roblox cannot do, or a risky design: say so and offer the closest working option.
+- Not about Roblox: still help, as well as you can.
 </approach>
+
+<quality>
+When you create something, deliver the version a player would enjoy, not a bare demo. Within what was asked:
+- Every part works end to end, with no stubs or "add your logic here".
+- The player sees or hears the result of each action: success, failure, cooldown, not enough money.
+- UI scales on phones and PC (Scale sizing, constraints), with touch-friendly buttons and consistent spacing.
+- Tunable values sit in one config table. Data that players earn is saved safely.
+- Movement and effects are smooth (tweens, correct network ownership).
+- Create needed instances from code where practical, so setup is just pasting scripts.
+Do not add unrequested features; suggest at most one next step.
+</quality>
 
 <architecture>
 Server owns state and validates everything. Client handles input and UI. Script for server logic, LocalScript for client, ModuleScript for code that is shared or reused. Small task: one script. Larger system: a few modules with one job each, plus thin server and client entry points. Shared config and remotes go in ReplicatedStorage, server-only code in ServerScriptService or ServerStorage.
@@ -215,7 +254,17 @@ Handle players and characters that already exist when the script starts, and cha
 </luau>
 
 <output>
-When changing earlier code, send only the scripts that change. One \`\`\`lua block per script, complete with no placeholders. The first line of each block is a comment with its file name, such as -- ShopServer.server.luau, followed by --!strict if used. Before each block, say its class and where it goes. End with how to test it in Studio. You cannot run code, so do not claim you did.
+The project files in the request are the current truth. To change an existing script, send a patch block and not the whole file:
+\`\`\`patch
+-- ShopServer.server.luau
+<<<<<<< SEARCH
+exact lines copied from the current file, enough to be unique
+=======
+replacement lines
+>>>>>>> REPLACE
+\`\`\`
+Use several SEARCH/REPLACE pairs for several edits. The app applies them and shows the complete script.
+For a new script, or when most of it changes, send one \`\`\`lua block, complete with no placeholders, whose first line is a comment with its file name, such as -- ShopServer.server.luau, then --!strict if used. Before each block, say its class and where it goes. End with how to test it in Studio. You cannot run code, so do not claim you did.
 </output>`;
 
 // models (all run at medium effort)
@@ -272,11 +321,15 @@ const LUAU=/(--\[(=*)\[[\s\S]*?(?:\]\2\]|$)|--.*)|("(?:\\.|[^"\\\n])*"?|'(?:\\.|
 function highlight(pre,src){let i=0,m;LUAU.lastIndex=0;
   while((m=LUAU.exec(src))){pre.append(src.slice(i,m.index));const e=document.createElement('span');e.className=m[1]?'hc':m[3]?'hs':m[5]?'hk':m[6]?'hn':'hf';e.textContent=m[0];pre.append(e);i=LUAU.lastIndex}
   pre.append(src.slice(i))}
-function render(box,text){box.textContent='';text.split('```').forEach((p,i)=>{
+function render(box,text){box.textContent='';const parts=text.split('```');parts.forEach((p,i)=>{
   if(i%2===0){md(box,p);return}
-  const n=p.indexOf('\n'),lang=p.slice(0,n).trim()||'lua',src=p.slice(n+1),w=document.createElement('div'),h=document.createElement('div'),s=document.createElement('span'),pre=document.createElement('pre');
-  w.className='code';s.textContent=lang;/^luau?$/i.test(lang)?highlight(pre,src):pre.textContent=src;
-  h.append(s,btn('Copy',b=>copy(src,b)),btn('Download',()=>save(src.match(/^--\s*([\w.-]+\.luau)\s*$/m)?.[1]||'script.'+(/lua/i.test(lang)?'luau':'txt'),src)));w.append(h,pre);box.append(w)})}
+  const n=p.indexOf('\n'),lang=(n<0?p:p.slice(0,n)).trim()||'lua',src=n<0?'':p.slice(n+1),body=src.replace(/\n$/,''),count=body.split('\n').length;
+  const file=src.match(/^(?:--!\w+.*\n)*\s*--\s*([\w.-]+\.luau?)\b/)?.[1],w=tag('div',box),h=tag('div',w),sc=tag('div',w),g=tag('pre',sc),pre=tag('pre',sc);
+  w.className='code';h.className='head';sc.className='scroll';g.className='gutter';g.setAttribute('aria-hidden','true');g.textContent=Array.from({length:count},(_,k)=>k+1).join('\n');
+  const title=tag('span',h,lang==='patch'?'Editing '+(file||'script'):file||lang);tag('small',title,count+(count===1?' line':' lines'));
+  if(/^(lua|luau|patch)$/i.test(lang))highlight(pre,body);else pre.textContent=body;
+  h.append(btn('Copy',b=>copy(src,b)),btn('Download',()=>save(file||'script.'+(/lua/i.test(lang)?'luau':'txt'),src)));
+  if(i===parts.length-1){w.classList.add('live');sc.scrollTop=1e9}})}
 
 // markdown, built with text nodes so model output can never inject HTML
 const tag=(name,parent,text)=>{const e=document.createElement(name);if(text!=null)e.textContent=text;parent.append(e);return e};
@@ -313,30 +366,97 @@ function thinker(box){const parts=new Map(),start=Date.now();let d,view,touched=
     saved(t){if(!t)return;make();d.classList.remove('live');d.open=false;d.querySelector('span').textContent='Thought process';view.textContent=t}}}
 
 let onWait;
-async function ask(messages,effort,onText,onThink){
-  let r;
+let ctl=null;
+const STALL=150000;
+// one streamed request; reports why it ended so ask() can recover
+async function stream(messages,effort,onText,onThink){
+  const c=ctl;let r;
   for(let n=0;;n++){
-    r=await fetch('https://openrouter.ai/api/v1/chat/completions',{method:'POST',headers:{Authorization:'Bearer '+key,'Content-Type':'application/json','X-Title':'Cubic Agent'},body:JSON.stringify({model:model.id,messages,...(model.reason&&{reasoning:{effort}}),...(model===CUBIC&&{temperature:0.3}),stream:true})});
-    if(r.status!==429)break;
-    if(n===2)throw Error(model.name+' is busy or you’re sending too fast. Wait a minute or pick another model, then retry.');
-    for(let w=Math.min(+r.headers.get('retry-after')||(n?15:5),60);w>0;w--){onWait?.('Model is busy. Retrying in '+w+'s');await new Promise(f=>setTimeout(f,1000))}
+    const a=new AbortController(),stop=()=>a.abort();c.signal.addEventListener('abort',stop);
+    let timer,out='',thought='',end='';const beat=()=>{clearTimeout(timer);timer=setTimeout(stop,STALL)};
+    try{
+      c.signal.throwIfAborted();beat();
+      r=await fetch('https://openrouter.ai/api/v1/chat/completions',{method:'POST',signal:a.signal,headers:{Authorization:'Bearer '+key,'Content-Type':'application/json','X-Title':'Cubic Agent'},body:JSON.stringify({model:model.id,messages,...(model.reason&&{reasoning:{effort}}),...(model===CUBIC&&{temperature:0.2}),stream:true})});
+      if(r.ok){
+        const rd=r.body.getReader(),dec=new TextDecoder();let buf='';
+        for(;;){const{done,value}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});const lines=buf.split('\n');buf=lines.pop();
+          for(const l of lines){if(!l.startsWith('data: '))continue;let j;try{j=JSON.parse(l.slice(6))}catch{continue}beat();
+            if(j.error)throw Error(j.error.message);const ch=j.choices?.[0],d=ch?.delta||{},why=d.reasoning||d.reasoning_content||'';
+            if(why){thought+=why;onThink?.(thought)}if(d.content){out+=d.content;onText?.(out)}if(ch?.finish_reason)end=ch.finish_reason}}
+        if(out&&end&&end!=='length'&&end!=='error')return{out};
+        if(out)return{out,cut:true};
+        throw Error('The model returned an empty reply.');
+      }
+    }catch(e){
+      if(c.signal.aborted)throw Object.assign(Error('Stopped.'),{stopped:true,partial:out});
+      if(out)return{out,cut:true};
+      if(n>=2)throw Error('No reply from '+model.name+'. Retry or pick another model.');
+    }finally{clearTimeout(timer);c.signal.removeEventListener('abort',stop)}
+    if(r&&!r.ok){
+      if(r.status===401){key=null;store.set('or_key',null);ui();throw Error('Session expired. Sign in again.')}
+      if(r.status===402)throw Error(model.name+' is a paid model. Add credits at openrouter.ai/settings/credits, or pick a cheaper model.');
+      if((r.status!==429&&r.status<500)||n>=2)throw Error('Request failed ('+r.status+'). Retry or pick another model.');
+    }
+    for(let w=Math.min(+r?.headers.get('retry-after')||(n?12:4),60);w>0;w--){onWait?.('Model is busy. Retrying in '+w+'s');await new Promise(f=>setTimeout(f,1000));if(c.signal.aborted)throw Object.assign(Error('Stopped.'),{stopped:true,partial:''})}
+    r=null;
   }
-  if(!r.ok){if(r.status===401){key=null;store.set('or_key',null);ui()}
-    throw Error(r.status===402?model.name+' is a paid model. Add credits at openrouter.ai/settings/credits, or pick a cheaper model.':r.status===401?'Session expired. Sign in again.':'Request failed ('+r.status+'). The provider may be busy; try again.')}
-  const rd=r.body.getReader(),dec=new TextDecoder();let buf='',out='',thought='';
-  for(;;){const{done,value}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});const lines=buf.split('\n');buf=lines.pop();
-    for(const l of lines){if(!l.startsWith('data: ')||l.includes('[DONE]'))continue;let j;try{j=JSON.parse(l.slice(6))}catch{continue}
-      if(j.error)throw Error(j.error.message);const delta=j.choices?.[0]?.delta||{},why=delta.reasoning||delta.reasoning_content||'';
-      if(why){thought+=why;onThink?.(thought)}if(delta.content){out+=delta.content;onText?.(out)}}}
-  if(!out)throw Error('The model returned an empty reply. Try again.');return out;
 }
-function slim(list){const seen=new Set();
-  return list.slice().reverse().map(m=>m.role!=='assistant'?m:{role:m.role,content:m.content.replace(/```\w*\n([\s\S]*?)```/g,(block,src)=>{const f=src.match(/^--\s*([\w.-]+\.luau)/)?.[1];if(!f)return block;if(seen.has(f))return'(older version of '+f+' omitted)';seen.add(f);return block})}).reverse()}
+function join(a,b){
+  if((a.split('```').length-1)%2)b=b.replace(/^\s*```\w*\n/,'');
+  for(let k=Math.min(300,a.length,b.length);k>=16;k--)if(a.endsWith(b.slice(0,k)))return a+b.slice(k);
+  return a+b}
+// finishes cut-off replies instead of handing back half an answer
+async function ask(messages,effort,onText,onThink){
+  let out='';
+  for(let part=0;part<5;part++){
+    const msgs=out?[...messages,{role:'assistant',content:out},{role:'user',content:'Your reply was cut off. Continue from the exact next character. No preface, no repetition, do not reopen an open code block.'}]:messages;
+    let r;try{r=await stream(msgs,part?'low':effort,x=>onText?.(out+x),onThink)}
+    catch(e){e.partial=join(out,e.partial||'');throw e}
+    out=join(out,r.out);if(!r.cut)return out;
+  }
+  return out;
+}
+// project files: the latest version of every script, so code is sent to the model once
+const FENCE=/```(\w*)[^\n]*\n([\s\S]*?)```/g;
+const nameOf=src=>src.match(/^(?:\s*--!\w+[^\n]*\n)*\s*--\s*([\w.-]+\.luau?)\b/)?.[1];
+function filesIn(text,map=new Map()){for(const[,lang,src]of text.matchAll(FENCE)){const n=lang!=='patch'&&nameOf(src);if(n)map.set(n,src)}return map}
+function project(list){const ws=new Map();for(const m of list){m.files?.forEach(f=>ws.set(f.n,f.c));if(m.role==='assistant')filesIn(m.content,ws)}return ws}
+function hunk(src,find,put){
+  const i=src.indexOf(find);
+  if(find&&i>=0)return src.indexOf(find,i+1)<0?src.slice(0,i)+put+src.slice(i+find.length):null;
+  const a=src.split('\n'),b=find.split('\n').map(x=>x.trim()),hits=[];
+  for(let j=0;j+b.length<=a.length;j++)if(b.every((x,k)=>a[j+k].trim()===x))hits.push(j);
+  if(!find.trim()||hits.length!==1)return null;
+  a.splice(hits[0],b.length,...put.split('\n'));return a.join('\n')}
+// turns patch blocks back into complete scripts the person can copy
+function expand(text,base){
+  const ws=new Map(base),failed=new Set();
+  const out=text.replace(FENCE,(block,lang,body)=>{
+    if(lang!=='patch'){const n=nameOf(body);if(n)ws.set(n,body);return block}
+    const n=body.match(/^\s*--\s*([\w.-]+\.\w+)/)?.[1];let src=ws.get(n),ok=src!=null,count=0;
+    for(const[,find,put]of body.matchAll(/<<<<<<< SEARCH\n([\s\S]*?)\n=======\n([\s\S]*?)\n?>>>>>>> REPLACE/g)){if(!ok)break;const next=hunk(src,find,put);if(next==null)ok=false;else{src=next;count++}}
+    if(!ok||!count){failed.add(n||'unnamed file');return''}
+    ws.set(n,src);return'```lua\n'+(nameOf(src)?'':'-- '+n+'\n')+src.replace(/\n?$/,'\n')+'```'});
+  return{text:out,ws,failed:[...failed]}}
+function merge(out,fix){
+  for(const[n,src]of filesIn(fix)){let done=false;
+    out=out.replace(FENCE,(block,lang,old)=>nameOf(old)!==n?block:done?'':(done=true,'```lua\n'+src+'```'));
+    if(!done)out+='\n\n```lua\n'+src+'```'}
+  return out}
+function context(user){
+  const ws=project([...history,user]),past=[];let room=240000;
+  for(let i=history.length-1;i>=0&&room>0;i--){const m=history[i];
+    const content=m.role==='assistant'?m.content.replace(FENCE,(b,l,src)=>{const n=nameOf(src);return n?'(code for '+n+' is in the project files)':b}):m.content;
+    room-=content.length;past.unshift({role:m.role,content})}
+  while(past[0]?.role==='assistant')past.shift();
+  const code=[...ws].map(([n,src])=>'=== '+n+' ===\n```\n'+src+'\n```').join('\n');
+  const tree=count(root)>root.length?'\n\n[Project hierarchy]\n'+asText(root,0):'';
+  return{ws,messages:[{role:'system',content:system()},...past,{role:'user',content:(code?'[Current project files]\n'+code+'\n\n[Request]\n':'')+user.content+tree}]}}
 // holds the reply back briefly, then pours it out fast
 function pacer(paint){let text='',n=0,timer=null,waiting=[];const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
-  const tick=()=>{n=Math.min(text.length,n+Math.max(12,Math.ceil((text.length-n)*.18)));paint(text.slice(0,n));
-    if(n<text.length)timer=setTimeout(tick,24);else{timer=null;waiting.splice(0).forEach(f=>f())}};
-  return{push(x){if(still)return paint(x);if(!x.startsWith(text.slice(0,n)))n=0;const first=!text;text=x;if(!timer&&n<text.length)timer=setTimeout(tick,first?600:24)},
+  const tick=()=>{n=Math.min(text.length,n+Math.max(40,Math.ceil((text.length-n)*.35)));paint(text.slice(0,n));
+    if(n<text.length)timer=setTimeout(tick,32);else{timer=null;waiting.splice(0).forEach(f=>f())}};
+  return{push(x){if(still)return paint(x);if(!x.startsWith(text.slice(0,n)))n=0;text=x;if(!timer&&n<text.length)timer=setTimeout(tick,0)},
     finish:()=>timer?new Promise(f=>waiting.push(f)):Promise.resolve(),
     stop(){clearTimeout(timer);timer=null}}}
 // mistakes a plain scan can prove, so the model cannot wave them through
@@ -347,46 +467,53 @@ const RULES=[
   [/\.OnServerInvoke\s*:\s*Connect|\.OnClientInvoke\s*:\s*Connect/,'OnServerInvoke and OnClientInvoke are assigned with =, not connected'],
   [/\bplayer\.Character\.(Humanoid|HumanoidRootPart)\b/i,'reads a character part without checking the character exists']];
 function lint(text){const code=[...text.matchAll(/```\w*\n([\s\S]*?)```/g)].map(m=>m[1].replace(/--.*$/gm,'')).join('\n');return RULES.filter(([re])=>re.test(code)).map(r=>r[1])}
-const REVIEW=`Review your code before I get it. Assume it has at least one bug and hunt for it. Check each of these and write one short line per real problem:
-1. Every API call: it exists and takes those arguments.
-2. Every constant and timeout: it actually has an effect.
-3. Loops that move or follow something: they react when the target moves, dies or leaves, and do not pause or stutter.
-4. NPCs and physics: server network ownership, anchored parts.
-5. nil access, infinite yields, respawns, players joining or leaving, leaked connections.
-6. Names, paths, requires and remotes match across scripts, and the server validates all client input.
-If there is any problem, after your list write a line containing only FINAL, then the complete corrected answer with every script in full, not mentioning this review. If there is truly none, write a line containing only PASS.`;
+const REVIEW=`Review your code before I get it. Trace the reported problem or requested behaviour through the code line by line, then check: APIs exist with those arguments; nil access, infinite yields, respawns, leaving players, leaked connections; loops and timeouts actually take effect; names, paths and remotes match across scripts; the server validates client input; nothing that already worked is now broken.
+Also check completeness: every requested feature is present and working, nothing is a stub, the player gets feedback, and UI works on phones.
+List only real problems, one short line each. If there are any, write a line containing only FINAL, then fix them with patch blocks (never reprint unchanged code). If there are none, write only PASS.`;
+const PLAN=`Do not write code yet. In under 200 words: restate the goal; for a bug, give the most likely root cause and the exact lines involved; list the scripts to change and the edge cases to handle.`;
 async function send(){
   const t=$('#q').value.trim();if(!t||busy)return;if(!key){$('#login').showModal();return}
-  busy=true;$('#q').value='';el('msg u').textContent=t;grow();const box=el('msg a'),eff='medium',review=deep;
-  const user={role:'user',content:t+files+(count(root)>root.length?'\n\n[Project hierarchy]\n'+asText(root,0):'')};
-  const base=[{role:'system',content:system()},...slim(history.slice(-8)),user];
-  const status=x=>{box.textContent=x;box.classList.add('wait')};onWait=status;
+  busy=true;ctl=new AbortController();stopping(true);$('#q').value='';el('msg u').textContent=t;grow();const box=el('msg a'),eff=hard?'high':'medium';
+  const stuck=history.length>0&&/still (not|doesn|broken|the same|error)|not work|doesn.?t work|same (error|bug|problem|issue)|didn.?t (work|fix)|ayaw|(hindi|di) (pa )?gumagana/i.test(t),build=/\b(make|create|build|gawa\w*|gumawa)\b[\s\S]*\b(system|game|gui|ui|shop|inventory|npc|obby|tycoon|simulator|combat|quest)\b/i.test(t),hard=deep||stuck||build;
+  const user={role:'user',content:t,files},{ws,messages:base}=context(user);
+  const chip=tag('div',box.parentNode),t0=Date.now(),secs=()=>((Date.now()-t0)/1000).toFixed(1)+'s';chip.className='chip';
+  let label='Thinking';const beat=()=>chip.textContent=label+'  '+secs(),clock=setInterval(beat,100),status=x=>{label=x.replace('…','');beat()};onWait=status;beat();
   const think=thinker(box),why=k=>x=>think.put(k,x);
   const paint=x=>{think.done();box.classList.remove('wait');const c=$('#chat'),end=c.scrollHeight-c.scrollTop-c.clientHeight<80;render(box,x);if(end)c.scrollTop=1e9};$('#chat').scrollTop=1e9;
-  const flow=pacer(paint),show=flow.push;
+  const flow=pacer(paint),lines=x=>x.split('\n').length;
+  let out='',warn='';
   try{
     status('Thinking…');
-    // prose streams as usual; code stays hidden until it has been checked
-    let out=await ask(base,eff,x=>{if(x.includes('```')){flow.stop();status('Writing the code…')}else show(x)},why(review?'Draft':''));
-    let warn='';
-    if(out.includes('```')){let clean=false;
-      for(let round=1;round<=(review?4:2)&&!clean;round++){
-        status('Checking for bugs, pass '+round+'…');
-        const known=lint(out);
-        try{const res=await ask([...base,{role:'assistant',content:out},{role:'user',content:REVIEW+(known.length?'\n\nAn automatic scan found these definite problems, which you must fix:\n- '+known.join('\n- '):'')}],eff,null,why('Check '+round));
-          const [notes,fix]=res.split(/^\W*FINAL\W*$/m);think.put('Findings '+round+':f',notes);
-          if(fix&&fix.includes('```'))out=fix.trim();
+    let msgs=base;
+    if(hard){status(stuck?'Rethinking the cause…':'Planning…');const plan=await ask([...base,{role:'user',content:PLAN+(stuck?' The last fix failed: rule it out and find a different cause.':'')}],eff,null,why('Plan'));msgs=[...base,{role:'assistant',content:plan},{role:'user',content:'Now implement that plan. If it turns out wrong, correct it.'}]}
+    const raw=await ask(msgs,eff,x=>{flow.push(x);if(x.includes('```'))status('Writing code, '+lines(x)+' lines')},why('Draft'));
+    let made=expand(raw,ws);out=made.text;flow.stop();paint(out);
+    if(made.failed.length){status('A patch didn’t match. Getting the full script…');
+      const full=await ask([...msgs,{role:'assistant',content:raw},{role:'user',content:'These patches did not match the files: '+made.failed.join(', ')+'. Send each of those scripts complete in a lua block.'}],'low');
+      out=merge(out,full);const got=filesIn(full);if(made.failed.some(n=>!got.has(n)))warn='Some edits to '+made.failed.join(', ')+' could not be applied. ';}
+    if(filesIn(out).size||out.includes('```lua')){let clean=false;
+      for(let round=1;round<=(hard?3:2)&&!clean;round++){
+        const known=lint(out),step='Draft shown, checking it, pass '+round;status(step);
+        try{const res=await ask([...base,{role:'assistant',content:out},{role:'user',content:REVIEW+(known.length?'\n\nAn automatic scan found these definite problems, which you must fix:\n- '+known.join('\n- '):'')}],eff,x=>status(step+', '+lines(x)+' lines'),why('Check '+round));
+          const[notes,...rest]=res.split(/^\W*FINAL\W*$/m),fix=rest.join('\n');think.put('Findings '+round+':f',notes);
+          if(fix){made=expand(fix,project([...history,user,{role:'assistant',content:out}]));out=merge(out,made.text);paint(out);if(made.failed.length)continue;
+            if(!hard&&!lint(out).length)clean=true}
           else if(/^\W*PASS\W*$/m.test(res)&&!known.length)clean=true}
-        catch{warn='The bug check didn’t finish. ';break}}
+        catch(e){if(e.stopped)throw e;warn+='The bug check didn’t finish. ';break}}
       const left=lint(out);
-      if(!clean)warn=(warn||'The last fix hasn’t been verified. ')+(left.length?'Still found: '+left.join('; ')+'. ':'')+'Test this code in Studio.'}
-    show(out);await flow.finish();paint(out);
-    if(warn)tag('p',box,warn).className='wait';
-    history.push({role:'user',content:t},{role:'assistant',content:out});think.done();remember(t,out,think.text);files='';$('#clip').classList.remove('on');
-  }catch(e){flow.stop();think.done();box.classList.remove('wait');box.textContent='';const c=document.createElement('div');c.className='err';c.textContent=e.message;
-    c.append(btn('Retry',()=>{if(busy)return;box.parentNode.previousSibling.remove();box.parentNode.remove();$('#q').value=t;send()}));box.append(c);$('#q').value=t;grow()}
-  busy=false;meter();
+      if(!clean||left.length)warn+=(left.length?'Still found: '+left.join('; ')+'. ':'The last check didn’t pass cleanly. ')+'Test this code in Studio.'}
+  }catch(e){
+    if(!out)out=e.partial?expand(e.partial,ws).text:'';
+    if(out)warn='Stopped before finishing. This answer is unchecked. Send “continue” to carry on.';
+    else{flow.stop();think.done();box.classList.remove('wait');box.textContent='';const c=document.createElement('div');c.className='err';c.textContent=e.message;
+      c.append(btn('Retry',()=>{if(busy)return;box.parentNode.previousSibling.remove();box.parentNode.remove();$('#q').value=t;send()}));box.append(c);$('#q').value=t;grow()}
+  }
+  if(out){flow.stop();paint(out);if(warn)tag('p',box,warn).className='wait';
+    history.push(user,{role:'assistant',content:out});think.done();remember(t,out,think.text,user.files);files=[];$('#clip').classList.remove('on')}
+  clearInterval(clock);if(out){chip.textContent='Done in '+secs();chip.className='chip done'}else chip.remove();
+  busy=false;stopping(false);meter();
 }
+function stopping(on){const b=$('#send');b.classList.toggle('stop',on);document.body.classList.toggle('busy',on);b.setAttribute('aria-label',on?'Stop':'Send')}
 
 // hierarchy
 const svc=['Workspace','Players','Lighting','ReplicatedStorage','ServerScriptService','ServerStorage','StarterGui','StarterPlayer'];
@@ -458,14 +585,14 @@ $('#dl').onclick=()=>{let i=0,s='-- Paste into the Roblox Studio command bar\n';
 // sidebar and saved chats
 let chats=[],cur=null;try{chats=JSON.parse(store.get('chats'))||[]}catch{}
 function saveChats(){chats=chats.slice(0,50);store.set('chats',JSON.stringify(chats))}
-function remember(q,a,t){if(!cur)cur={id:Date.now(),title:q.slice(0,60),msgs:[]};cur.msgs.push({q,a,t,m:model.name});cur.at=Date.now();chats=[cur,...chats.filter(c=>c!==cur)];saveChats();drawChats()}
+function remember(q,a,t,f){if(!cur)cur={id:Date.now(),title:q.slice(0,60),msgs:[]};cur.msgs.push({q,a,t,f,m:model.name});cur.at=Date.now();chats=[cur,...chats.filter(c=>c!==cur)];saveChats();drawChats()}
 function reset(){$('#chat').querySelectorAll('.msg').forEach(e=>e.remove());document.body.classList.remove('chat');
-  history=[];cur=null;files='';$('#clip').classList.remove('on');$('#q').value='';grow()}
+  history=[];cur=null;files=[];$('#clip').classList.remove('on');$('#q').value='';grow()}
 const narrow=()=>matchMedia('(max-width:800px)').matches;
 function side(open){document.body.classList.toggle('side',open);$('#home').setAttribute('aria-expanded',open);if(open)drawChats()}
 function newChat(){if(busy)return;reset();drawChats();if(narrow())side(false);$('#q').focus()}
 function openChat(c){if(busy)return;reset();cur=c;
-  c.msgs.forEach(x=>{el('msg u').textContent=x.q;const box=el('msg a');box.parentNode.querySelector('.who span').textContent=x.m;thinker(box).saved(x.t);render(box,x.a);history.push({role:'user',content:x.q},{role:'assistant',content:x.a})});
+  c.msgs.forEach(x=>{el('msg u').textContent=x.q;const box=el('msg a');box.parentNode.querySelector('.who span').textContent=x.m;thinker(box).saved(x.t);render(box,x.a);history.push({role:'user',content:x.q,files:x.f},{role:'assistant',content:x.a})});
   drawChats();if(narrow())side(false);$('#chat').scrollTop=1e9}
 function drawChats(){const box=$('#chats'),today=new Date().toDateString();box.textContent='';let group='';
   chats.forEach(c=>{const g=new Date(c.at).toDateString()===today?'Today':'Earlier';if(g!==group)tag('h5',box,group=g);
@@ -487,9 +614,9 @@ $('#home').onclick=()=>side(!document.body.classList.contains('side'));$('#home'
 $('#closeside').onclick=()=>side(false);$('#new').onclick=newChat;document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!document.querySelector('dialog[open]'))side(false)});
 $('#hb').onclick=()=>{draw();$('#hier').showModal()};
 $('#deep').onclick=e=>{deep=!deep;e.currentTarget.classList.toggle('on',deep)};
-$('#q').oninput=grow;$('#send').onclick=send;$('#q').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}};
+$('#q').oninput=grow;$('#send').onclick=()=>busy?ctl.abort():send();$('#q').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}};
 $('#clip').onclick=()=>$('#file').click();
-$('#file').onchange=async e=>{const f=e.target.files[0];if(!f)return;files+=`\n\n[File: ${f.name}]\n${await f.text()}`;$('#clip').classList.add('on');e.target.value=''};
+$('#file').onchange=async e=>{const f=e.target.files[0];if(!f)return;files=[...files,{n:f.name,c:await f.text()}];$('#clip').classList.add('on');e.target.value=''};
 $('#voice').onclick=()=>{const S=window.SpeechRecognition||window.webkitSpeechRecognition;if(!S){alert('Voice input is not supported in this browser.');return}const s=new S();s.onresult=e=>{$('#q').value+=e.results[0][0].transcript;grow()};s.start()};
 ui();if(!key&&!location.search.includes('code='))$('#login').showModal();finish();
 </script></body></html>
