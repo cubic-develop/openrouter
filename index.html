@@ -619,4 +619,62 @@ $('#clip').onclick=()=>$('#file').click();
 $('#file').onchange=async e=>{const f=e.target.files[0];if(!f)return;files=[...files,{n:f.name,c:await f.text()}];$('#clip').classList.add('on');e.target.value=''};
 $('#voice').onclick=()=>{const S=window.SpeechRecognition||window.webkitSpeechRecognition;if(!S){alert('Voice input is not supported in this browser.');return}const s=new S();s.onresult=e=>{$('#q').value+=e.results[0][0].transcript;grow()};s.start()};
 ui();if(!key&&!location.search.includes('code='))$('#login').showModal();finish();
-</script></body></html>
+</script><style>#menu,#side{z-index:20}#snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
+#grab{position:fixed;height:34px;z-index:3;cursor:grab;touch-action:none}#grab:active{cursor:grabbing}
+#snowbtn{position:fixed;right:10px;bottom:8px;z-index:4;font-size:12px;padding:4px 10px;border-radius:99px;border:1px solid #333;background:#1d1d1f;color:#ccc;cursor:pointer}</style>
+<canvas id="snow" aria-hidden="true"></canvas><div id="grab" title="Drag along the snow to roll a ball, then flick to throw"></div><button id="snowbtn" type="button"></button>
+<script>(()=>{
+const cv=document.getElementById('snow'),g=cv.getContext('2d'),grab=document.getElementById('grab'),sw=document.getElementById('snowbtn'),bar=document.getElementById('bar');
+const N=90,MAX=20,calm=matchMedia('(prefers-reduced-motion:reduce)').matches,rnd=(a,b)=>a+Math.random()*(b-a);
+const bump=(i,c,w)=>Math.exp(-(((i-c)/w)**2));
+const DRIFTS=[[3,13,4],[14,7,5],[27,17,7],[41,6,4],[52,12,5],[66,8,6],[78,18,6],[87,11,3]];
+const SHAPE=Array.from({length:N},(_,i)=>5+Math.max(...DRIFTS.map(([c,h,w])=>h*bump(i,c,w)))+rnd(0,1.2));
+const LIP=Array.from({length:N},(_,i)=>3+[[6,7],[19,4],[33,9],[47,5],[61,8],[73,4],[84,7]].reduce((a,[c,d])=>a+d*bump(i,c,1.2),0));
+const pile=SHAPE.slice();
+let on=true;try{on=localStorage.getItem('snow')!=='off'}catch{}
+let flakes=[],bits=[],balls=[],held=null,trail=[],box,last=0;
+const col=x=>Math.floor((x-box.left)/box.width*N);
+
+function label(){sw.textContent=on?'❄ Snow on':'❄ Snow off';sw.setAttribute('aria-pressed',on)}
+sw.onclick=()=>{on=!on;try{localStorage.setItem('snow',on?'on':'off')}catch{}held=null;balls=[];bits=[];flakes=[];label()};label();
+function splat(x,y,r){for(let k=0;k<r*2.5;k++)bits.push({x,y,vx:rnd(-190,190),vy:rnd(-260,60),r:rnd(1,3.5),life:rnd(.4,1)})}
+// take snow from under the ball and grow it
+function roll(b){const a=col(b.x-b.r*.6),z=col(b.x+b.r*.6);for(let i=Math.max(0,a);i<=Math.min(N-1,z);i++){const t=Math.min(pile[i],3);pile[i]-=t;b.r=Math.min(36,Math.sqrt(b.r*b.r+t*box.width/N*.45))}}
+function move(e){if(!held)return;const dx=e.clientX-held.x;held.x=e.clientX;held.a+=dx/held.r;
+  const floor=box.top-held.r;if(e.clientY>box.top-45&&e.clientY<box.top+30&&e.clientX>box.left&&e.clientX<box.right){held.y=floor;roll(held)}else held.y=e.clientY;
+  trail.push({x:e.clientX,y:e.clientY,t:e.timeStamp});while(trail.length>2&&e.timeStamp-trail[0].t>90)trail.shift()}
+grab.addEventListener('pointerdown',e=>{const i=col(e.clientX);if(held||!(pile[i]>1.5))return;e.preventDefault();grab.setPointerCapture(e.pointerId);
+  held={x:e.clientX,y:box.top-6,r:6,a:0};trail=[];roll(held);splat(e.clientX,box.top-8,4);move(e)});
+function release(e){if(!held)return;const a=trail[0],z=trail[trail.length-1],dt=a&&z?Math.max(16,z.t-a.t)/1000:1,fresh=z&&e.timeStamp-z.t<80;
+  held.vx=fresh?Math.max(-2200,Math.min(2200,(z.x-a.x)/dt)):0;held.vy=fresh?Math.max(-2200,Math.min(2200,(z.y-a.y)/dt)):0;balls.push(held);held=null}
+grab.addEventListener('pointermove',move);grab.addEventListener('pointerup',release);grab.addEventListener('pointercancel',release);
+function dot(x,y,r,c){g.fillStyle=c;g.beginPath();g.arc(x,y,r,0,7);g.fill()}
+function ball(b){dot(b.x,b.y,b.r,'#fff')}
+function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last)/1000);last=now;
+  const d=devicePixelRatio||1,W=innerWidth,H=innerHeight;if(cv.width!==Math.round(W*d)||cv.height!==Math.round(H*d)){cv.width=W*d;cv.height=H*d}
+  g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,W,H);box=bar.getBoundingClientRect();
+  const any=on&&pile.some(h=>h>1.5);grab.style.display=any||held?'block':'none';
+  Object.assign(grab.style,{left:box.left+'px',width:box.width+'px',top:box.top-28+'px'});
+  if(!on)return;
+  if(!calm&&flakes.length<18&&Math.random()<.08)flakes.push({x:rnd(0,W),y:-5,v:rnd(20,45),r:rnd(.6,1.4),p:rnd(0,7)});
+  flakes=flakes.filter(f=>{const py=f.y;f.y+=f.v*dt;f.x+=Math.sin(now/900+f.p)*12*dt;const i=col(f.x);
+    if(i>=0&&i<N){const top=box.top-pile[i];if(py<=top&&f.y>top){for(let k=-2;k<=2;k++){const j=i+k;if(j>=0&&j<N)pile[j]=Math.min(SHAPE[j]+2,pile[j]+(3-Math.abs(k))*.35)}return false}}
+    dot(f.x,f.y,f.r,'#ffffff40');return f.y<H});
+  const R=24,X=i=>box.left+i*box.width/(N-1);
+  const rim=x=>{const d=Math.min(x-box.left,box.right-x);return box.top+(d<R?R-Math.sqrt(Math.max(0,R*R-(R-d)**2)):0)};
+  const curve=pts=>{for(let k=1;k<pts.length;k++){const a=pts[k-1],b=pts[k];g.quadraticCurveTo(a[0],a[1],(a[0]+b[0])/2,(a[1]+b[1])/2)}g.lineTo(...pts[pts.length-1])};
+  g.fillStyle='#fff';
+  for(let i=0;i<N;i++){if(pile[i]<=1)continue;let z=i;while(z+1<N&&pile[z+1]>1)z++;
+    const up=[],down=[];for(let k=i;k<=z;k++){const x=X(k),t=Math.min(1,(Math.min(k-i,z-k)+.6)/3),h=(pile[Math.max(i,k-1)]+pile[k]*2+pile[Math.min(z,k+1)])/4;
+      up.push([x,rim(x)-h*t]);down.push([x,rim(x)+LIP[k]*t*Math.min(1,h/8)])}
+    down.reverse();g.beginPath();g.moveTo(...up[0]);curve(up);g.lineTo(...down[0]);curve(down);g.closePath();g.fill();i=z}
+  balls=balls.filter(b=>{const py=b.y;b.vy+=1600*dt;b.x+=b.vx*dt;b.y+=b.vy*dt;b.a+=b.vx*dt/b.r;
+    const onBar=b.x>box.left&&b.x<box.right&&py+b.r<=box.top+1&&b.y+b.r>box.top;
+    if(onBar||b.y+b.r>H){splat(b.x,onBar?box.top-3:H-3,b.r);return false}
+    if(b.x<b.r||b.x>W-b.r){splat(b.x,b.y,b.r);return false}
+    ball(b);return true});
+  if(held){if(Math.abs(held.y+held.r-box.top)<2)held.y=box.top-held.r;ball(held)}
+  bits=bits.filter(p=>{p.vy+=900*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=dt;dot(p.x,p.y,p.r,'#fff');return p.life>0})}
+requestAnimationFrame(frame);
+})();</script>
+</body></html>
