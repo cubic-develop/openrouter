@@ -339,6 +339,22 @@ function pacer(paint){let text='',n=0,timer=null,waiting=[];const still=matchMed
   return{push(x){if(still)return paint(x);if(!x.startsWith(text.slice(0,n)))n=0;const first=!text;text=x;if(!timer&&n<text.length)timer=setTimeout(tick,first?600:24)},
     finish:()=>timer?new Promise(f=>waiting.push(f)):Promise.resolve(),
     stop(){clearTimeout(timer);timer=null}}}
+// mistakes a plain scan can prove, so the model cannot wave them through
+const RULES=[
+  [/(MoveToFinished|Touched|Heartbeat|Stepped|RenderStepped|PlayerAdded|CharacterAdded|OnServerEvent|OnClientEvent|Changed)\s*:\s*Wait\(\s*[^)\s]/,'an event’s :Wait() takes no arguments, so a timeout passed to it is ignored'],
+  [/(^|[^.:\w])(wait|spawn|delay)\s*\(/m,'uses deprecated wait, spawn or delay instead of the task library'],
+  [/while\s+true\s+do(?![\s\S]*(\bwait\b|:Wait\(|\bbreak\b|\breturn\b|Async))/,'a while true loop never yields'],
+  [/\.OnServerInvoke\s*:\s*Connect|\.OnClientInvoke\s*:\s*Connect/,'OnServerInvoke and OnClientInvoke are assigned with =, not connected'],
+  [/\bplayer\.Character\.(Humanoid|HumanoidRootPart)\b/i,'reads a character part without checking the character exists']];
+function lint(text){const code=[...text.matchAll(/```\w*\n([\s\S]*?)```/g)].map(m=>m[1].replace(/--.*$/gm,'')).join('\n');return RULES.filter(([re])=>re.test(code)).map(r=>r[1])}
+const REVIEW=`Review your code before I get it. Assume it has at least one bug and hunt for it. Check each of these and write one short line per real problem:
+1. Every API call: it exists and takes those arguments.
+2. Every constant and timeout: it actually has an effect.
+3. Loops that move or follow something: they react when the target moves, dies or leaves, and do not pause or stutter.
+4. NPCs and physics: server network ownership, anchored parts.
+5. nil access, infinite yields, respawns, players joining or leaving, leaked connections.
+6. Names, paths, requires and remotes match across scripts, and the server validates all client input.
+If there is any problem, after your list write a line containing only FINAL, then the complete corrected answer with every script in full, not mentioning this review. If there is truly none, write a line containing only PASS.`;
 async function send(){
   const t=$('#q').value.trim();if(!t||busy)return;if(!key){$('#login').showModal();return}
   busy=true;$('#q').value='';el('msg u').textContent=t;grow();const box=el('msg a'),eff='medium',review=deep;
@@ -353,12 +369,17 @@ async function send(){
     // prose streams as usual; code stays hidden until it has been checked
     let out=await ask(base,eff,x=>{if(x.includes('```')){flow.stop();status('Writing the code…')}else show(x)},why(review?'Draft':''));
     let warn='';
-    if(out.includes('```'))for(let round=1;round<=(review?3:1);round++){
-      status('Checking for bugs and fixing them…');
-      try{const fix=await ask([...base,{role:'assistant',content:out},{role:'user',content:'Before I get this code, hunt for bugs as a strict Roblox reviewer. Trace each script line by line: syntax and type errors, APIs that do not exist, nil access, wrong names, paths, requires or remotes across files, infinite yields, leaked connections, race conditions, respawns, players joining or leaving, and unvalidated client input. If you find nothing that would break or be exploited, reply with exactly PASS. Otherwise fix every problem and reply with only the complete corrected answer, with each script in full, addressed to me. Do not list the bugs or mention this check.'}],eff,null,why('Check '+round));
-        if(/^\W*PASS\b/.test(fix))break;
-        if(fix.includes('```'))out=fix}
-      catch{warn='The bug check didn’t finish, so test this code carefully.';break}}
+    if(out.includes('```')){let clean=false;
+      for(let round=1;round<=(review?4:2)&&!clean;round++){
+        status('Checking for bugs, pass '+round+'…');
+        const known=lint(out);
+        try{const res=await ask([...base,{role:'assistant',content:out},{role:'user',content:REVIEW+(known.length?'\n\nAn automatic scan found these definite problems, which you must fix:\n- '+known.join('\n- '):'')}],eff,null,why('Check '+round));
+          const [notes,fix]=res.split(/^\W*FINAL\W*$/m);think.put('Findings '+round+':f',notes);
+          if(fix&&fix.includes('```'))out=fix.trim();
+          else if(/^\W*PASS\W*$/m.test(res)&&!known.length)clean=true}
+        catch{warn='The bug check didn’t finish. ';break}}
+      const left=lint(out);
+      if(!clean)warn=(warn||'The last fix hasn’t been verified. ')+(left.length?'Still found: '+left.join('; ')+'. ':'')+'Test this code in Studio.'}
     show(out);await flow.finish();paint(out);
     if(warn)tag('p',box,warn).className='wait';
     history.push({role:'user',content:t},{role:'assistant',content:out});think.done();remember(t,out,think.text);files='';$('#clip').classList.remove('on');
