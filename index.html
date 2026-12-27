@@ -209,6 +209,7 @@ Clear names (camelCase variables, PascalCase modules, UPPER_CASE constants). Ear
 task.wait/spawn/delay, never wait/spawn/delay. Events over polling loops. Disconnect connections and clean up on PlayerRemoving.
 Validate type, range, ownership and rate of every RemoteEvent argument. pcall DataStore and HTTP calls, retry saves, save in BindToClose.
 Comments explain why, not what. Never invent Roblox APIs; say so if unsure.
+Never hand over code with a bug you know about: fix it instead of listing it.
 Prefer current APIs: UpdateAsync over SetAsync for player data, Humanoid.Animator for animations, RaycastParams with workspace:Raycast.
 Handle players and characters that already exist when the script starts, and characters that respawn. Use WaitForChild on the client for replicated objects. Never yield forever or trust the client with prices, damage or rewards.
 </luau>
@@ -349,15 +350,17 @@ async function send(){
   const flow=pacer(paint),show=flow.push;
   try{
     status('Thinking…');
-    let out=await ask(base,eff,show,why(review?'Draft':''));
-    await flow.finish();
-    if(review){
-      // second pass only rewrites when something is really wrong, so a good draft costs a few tokens to approve
-      const note=document.createElement('p');note.className='wait';note.textContent='Reviewing…';box.append(note);onWait=x=>note.textContent=x;
-      const passed=x=>/^\W*PASS\b/.test(x);
-      try{const fix=await ask([...base,{role:'assistant',content:out},{role:'user',content:'Review that answer as a strict Roblox code reviewer. Trace each script: does it meet the goal, do the APIs exist, do names, requires and remotes match across files, does the server validate client input, are yields, nil cases, respawns and leaving players handled? If nothing would break or be exploitable, reply with exactly PASS. Otherwise reply with only the complete corrected answer, addressed to me, without mentioning the review.'}],eff,x=>{if(x.length>12&&!passed(x))show(x)},why('Review'));
-        if(!passed(fix))out=fix}catch{toast('Review failed, showing the draft')}
-      await flow.finish();paint(out)}
+    // prose streams as usual; code stays hidden until it has been checked
+    let out=await ask(base,eff,x=>{if(x.includes('```')){flow.stop();status('Writing the code…')}else show(x)},why(review?'Draft':''));
+    let warn='';
+    if(out.includes('```'))for(let round=1;round<=(review?3:1);round++){
+      status('Checking for bugs and fixing them…');
+      try{const fix=await ask([...base,{role:'assistant',content:out},{role:'user',content:'Before I get this code, hunt for bugs as a strict Roblox reviewer. Trace each script line by line: syntax and type errors, APIs that do not exist, nil access, wrong names, paths, requires or remotes across files, infinite yields, leaked connections, race conditions, respawns, players joining or leaving, and unvalidated client input. If you find nothing that would break or be exploited, reply with exactly PASS. Otherwise fix every problem and reply with only the complete corrected answer, with each script in full, addressed to me. Do not list the bugs or mention this check.'}],eff,null,why('Check '+round));
+        if(/^\W*PASS\b/.test(fix))break;
+        if(fix.includes('```'))out=fix}
+      catch{warn='The bug check didn’t finish, so test this code carefully.';break}}
+    show(out);await flow.finish();paint(out);
+    if(warn)tag('p',box,warn).className='wait';
     history.push({role:'user',content:t},{role:'assistant',content:out});think.done();remember(t,out,think.text);files='';$('#clip').classList.remove('on');
   }catch(e){flow.stop();think.done();box.classList.remove('wait');box.textContent='';const c=document.createElement('div');c.className='err';c.textContent=e.message;
     c.append(btn('Retry',()=>{if(busy)return;box.parentNode.previousSibling.remove();box.parentNode.remove();$('#q').value=t;send()}));box.append(c);$('#q').value=t;grow()}
