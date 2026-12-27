@@ -331,6 +331,13 @@ async function ask(messages,effort,onText,onThink){
 }
 function slim(list){const seen=new Set();
   return list.slice().reverse().map(m=>m.role!=='assistant'?m:{role:m.role,content:m.content.replace(/```\w*\n([\s\S]*?)```/g,(block,src)=>{const f=src.match(/^--\s*([\w.-]+\.luau)/)?.[1];if(!f)return block;if(seen.has(f))return'(older version of '+f+' omitted)';seen.add(f);return block})}).reverse()}
+// holds the reply back briefly, then pours it out fast
+function pacer(paint){let text='',n=0,timer=null,waiting=[];const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const tick=()=>{n=Math.min(text.length,n+Math.max(12,Math.ceil((text.length-n)*.18)));paint(text.slice(0,n));
+    if(n<text.length)timer=setTimeout(tick,24);else{timer=null;waiting.splice(0).forEach(f=>f())}};
+  return{push(x){if(still)return paint(x);if(!x.startsWith(text.slice(0,n)))n=0;const first=!text;text=x;if(!timer&&n<text.length)timer=setTimeout(tick,first?600:24)},
+    finish:()=>timer?new Promise(f=>waiting.push(f)):Promise.resolve(),
+    stop(){clearTimeout(timer);timer=null}}}
 async function send(){
   const t=$('#q').value.trim();if(!t||busy)return;if(!key){$('#login').showModal();return}
   busy=true;$('#q').value='';el('msg u').textContent=t;grow();const box=el('msg a'),eff='medium',review=deep;
@@ -338,19 +345,21 @@ async function send(){
   const base=[{role:'system',content:system()},...slim(history.slice(-8)),user];
   const status=x=>{box.textContent=x;box.classList.add('wait')};onWait=status;
   const think=thinker(box),why=k=>x=>think.put(k,x);
-  const show=x=>{think.done();box.classList.remove('wait');const c=$('#chat'),end=c.scrollHeight-c.scrollTop-c.clientHeight<80;render(box,x);if(end)c.scrollTop=1e9};$('#chat').scrollTop=1e9;
+  const paint=x=>{think.done();box.classList.remove('wait');const c=$('#chat'),end=c.scrollHeight-c.scrollTop-c.clientHeight<80;render(box,x);if(end)c.scrollTop=1e9};$('#chat').scrollTop=1e9;
+  const flow=pacer(paint),show=flow.push;
   try{
     status('Thinking…');
     let out=await ask(base,eff,show,why(review?'Draft':''));
+    await flow.finish();
     if(review){
       // second pass only rewrites when something is really wrong, so a good draft costs a few tokens to approve
       const note=document.createElement('p');note.className='wait';note.textContent='Reviewing…';box.append(note);onWait=x=>note.textContent=x;
       const passed=x=>/^\W*PASS\b/.test(x);
       try{const fix=await ask([...base,{role:'assistant',content:out},{role:'user',content:'Review that answer as a strict Roblox code reviewer. Trace each script: does it meet the goal, do the APIs exist, do names, requires and remotes match across files, does the server validate client input, are yields, nil cases, respawns and leaving players handled? If nothing would break or be exploitable, reply with exactly PASS. Otherwise reply with only the complete corrected answer, addressed to me, without mentioning the review.'}],eff,x=>{if(x.length>12&&!passed(x))show(x)},why('Review'));
         if(!passed(fix))out=fix}catch{toast('Review failed, showing the draft')}
-      show(out)}
+      await flow.finish();paint(out)}
     history.push({role:'user',content:t},{role:'assistant',content:out});think.done();remember(t,out,think.text);files='';$('#clip').classList.remove('on');
-  }catch(e){think.done();box.classList.remove('wait');box.textContent='';const c=document.createElement('div');c.className='err';c.textContent=e.message;
+  }catch(e){flow.stop();think.done();box.classList.remove('wait');box.textContent='';const c=document.createElement('div');c.className='err';c.textContent=e.message;
     c.append(btn('Retry',()=>{if(busy)return;box.parentNode.previousSibling.remove();box.parentNode.remove();$('#q').value=t;send()}));box.append(c);$('#q').value=t;grow()}
   busy=false;meter();
 }
