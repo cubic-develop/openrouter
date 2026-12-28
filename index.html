@@ -3352,8 +3352,8 @@ List only real problems, one short line each. If there are any, write a line con
 const PLAN=`Do not write code yet. In under 200 words: restate the goal; for a bug, give the most likely root cause and the exact lines involved; list the scripts to change and the edge cases to handle.`;
 async function send(){
   const t=$('#q').value.trim();if(!t||busy)return;if(!key){$('#login').showModal();return}
-  busy=true;ctl=new AbortController();stopping(true);$('#q').value='';el('msg u').textContent=t;grow();const box=el('msg a'),eff=hard?'high':'medium';
-  const stuck=history.length>0&&/still (not|doesn|broken|the same|error)|not work|doesn.?t work|same (error|bug|problem|issue)|didn.?t (work|fix)|ayaw|(hindi|di) (pa )?gumagana/i.test(t),build=/\b(make|create|build|gawa\w*|gumawa)\b[\s\S]*\b(system|game|gui|ui|shop|inventory|npc|obby|tycoon|simulator|combat|quest)\b/i.test(t),hard=deep||stuck||build;
+  busy=true;ctl=new AbortController();stopping(true);$('#q').value='';el('msg u').textContent=t;grow();const box=el('msg a');
+  const stuck=history.length>0&&/still (not|doesn|broken|the same|error)|not work|doesn.?t work|same (error|bug|problem|issue)|didn.?t (work|fix)|ayaw|(hindi|di) (pa )?gumagana/i.test(t),build=/\b(make|create|build|gawa\w*|gumawa)\b[\s\S]*\b(system|game|gui|ui|shop|inventory|npc|obby|tycoon|simulator|combat|quest)\b/i.test(t),hard=deep||stuck||build,eff=hard?'high':'medium';
   const user={role:'user',content:t,files},{ws,messages:base}=context(user);
   const chip=tag('div',box.parentNode),t0=Date.now(),secs=()=>((Date.now()-t0)/1000).toFixed(1)+'s';chip.className='chip';
   let label='Thinking';const beat=()=>chip.textContent=label+'  '+secs(),clock=setInterval(beat,100),status=x=>{label=x.replace('…','');beat()};onWait=status;beat();
