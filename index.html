@@ -3313,9 +3313,15 @@ function shots(text,latest=text){
   const picked=SHOTS.map(s=>({s,n:(text.match(new RegExp(s.keys,'gi'))||[]).length})).filter(x=>x.n).sort((a,b)=>b.n-a.n).slice(0,2);
   // nothing matched: SimplePath is a complete system, so it is the default model to build from
   if(!picked.length){const s=SHOTS.find(x=>x.title.includes('SimplePath'));if(!s)return'';picked.push({s})}
-  return'\n\n<examples>\nReal open-source Roblox code by experienced developers. Before writing, silently study the FIRST example, then write as its developer would. Match its comment habits (how often, how long, tone, capitals, section headers), how it names variables, functions and tables, its spacing, and how it orders and shapes a file. Build the system the way that developer builds theirs too: how responsibilities are split, where state and settings live, how constructors and public methods are shaped, how edge cases and errors are handled, and how things are cleaned up. Do this for every new script or system, even on a different topic, sized to what was asked. This replaces the naming, comment and design-simplicity rules above. The server still owns state and validates the client, and a bug fix changes only what is needed. The rules above still win on current APIs, security, bugs and output format. If the project files already have their own style, follow the project instead. Write your own logic and comments: do not paste these modules, copy their credit lines, require them or assume they are in the project unless the person asks for that library.\n'
-    +picked.map(({s})=>`<example title="${s.title}" author="${s.author}" source="${s.source}">\n${s.code}\n</example>`).join('\n')+'\n</examples>';
+  return examples(picked.map(x=>x.s));
 }
+function examples(list){
+  return !list.length?'':'\n\n<examples>\nReal open-source Roblox code by experienced developers. Before writing, silently study the FIRST example, then write as its developer would. Match its comment habits (how often, how long, tone, capitals, section headers), how it names variables, functions and tables, its spacing, and how it orders and shapes a file. Build the system the way that developer builds theirs too: how responsibilities are split, where state and settings live, how constructors and public methods are shaped, how edge cases and errors are handled, and how things are cleaned up. Do this for every new script or system, even on a different topic, sized to what was asked. This replaces the naming, comment and design-simplicity rules above. The server still owns state and validates the client, and a bug fix changes only what is needed. The rules above still win on current APIs, security, bugs and output format. If the project files already have their own style, follow the project instead. Write your own logic and comments: do not paste these modules, copy their credit lines, require them or assume they are in the project unless the person asks for that library.\n'
+    +list.map(s=>`<example title="${s.title}" author="${s.author}" source="${s.source}">\n${s.code}\n</example>`).join('\n')+'\n</examples>';
+}
+// what each developer's code is the best model for
+const LESSONS={SimplePath:'a complete gameplay system: settings table, states, events, public methods, error handling',ProfileStore:'player data: templates, sessions, safe saving',HitboxCaster:'combat: per-frame raycasts, hit tracking, start and stop',GoodSignal:'small reusable class and custom events',TopbarPlus:'UI built from code',RemoteSignal:'server and client communication',spr:'UI motion and a clean public API',Trove:'cleanup and object lifetimes'};
+const DESIGN=`\n\nYou have studied these developers' code. Choose the one or two whose design fits this request best, the main one first, even if the topic differs:\n`+Object.entries(LESSONS).map(([n,d])=>'- '+n+': '+d).join('\n')+'\nMake your first line exactly "USE: Name" or "USE: Name, Name". Then plan the system the way the main developer would design it: scripts and modules, what each owns, state and settings, public functions, remotes, errors and cleanup. If the request needs no code, reply only "USE: none".';
 function context(user){
   const ws=project([...history,user]),past=[];let room=240000;
   for(let i=history.length-1;i>=0&&room>0;i--){const m=history[i];
@@ -3341,7 +3347,7 @@ const RULES=[
   [/\bplayer\.Character\.(Humanoid|HumanoidRootPart)\b/i,'reads a character part without checking the character exists']];
 function lint(text){const code=[...text.matchAll(/```\w*\n([\s\S]*?)```/g)].map(m=>m[1].replace(/--.*$/gm,'')).join('\n');return RULES.filter(([re])=>re.test(code)).map(r=>r[1])}
 const REVIEW=`Review your code before I get it. Trace the reported problem or requested behaviour through the code line by line, then check: APIs exist with those arguments; nil access, infinite yields, respawns, leaving players, leaked connections; loops and timeouts actually take effect; names, paths and remotes match across scripts; the server validates client input; nothing that already worked is now broken.
-Also check completeness: every requested feature is present and working, nothing is a stub, the player gets feedback, and UI works on phones.
+Also check that new code is structured and written like the main example developer would do it. Also check completeness: every requested feature is present and working, nothing is a stub, the player gets feedback, and UI works on phones.
 List only real problems, one short line each. If there are any, write a line containing only FINAL, then fix them with patch blocks (never reprint unchanged code). If there are none, write only PASS.`;
 const PLAN=`Do not write code yet. In under 200 words: restate the goal; for a bug, give the most likely root cause and the exact lines involved; list the scripts to change and the edge cases to handle.`;
 async function send(){
@@ -3358,7 +3364,14 @@ async function send(){
   try{
     status('Thinking…');
     let msgs=base;
-    if(hard){status(stuck?'Rethinking the cause…':'Planning…');const plan=await ask([...base,{role:'user',content:PLAN+(stuck?' The last fix failed: rule it out and find a different cause.':'')}],eff,null,why('Plan'));msgs=[...base,{role:'assistant',content:plan},{role:'user',content:'Now implement that plan. If it turns out wrong, correct it.'}]}
+    if(!/^\s*(hi+|hello|hey|yo|thanks?|thank you|salamat|kumusta)\b[^\n]{0,15}$/i.test(t)){
+      status(stuck?'Rethinking the cause…':'Planning…');
+      const plan=await ask([{role:'system',content:system()},...base.slice(1),{role:'user',content:PLAN+DESIGN+(stuck?' The last fix failed: rule it out and find a different cause.':'')}],hard?eff:'low',null,why('Plan'));
+      const use=plan.match(/^\W*USE:(.*)$/im)?.[1];
+      // an unreadable choice keeps the keyword pick
+      if(use!=null){const names=use.split(',').map(x=>x.replace(/[^a-z]/gi,'').toLowerCase());
+        base[0]={role:'system',content:system()+examples(names.map(n=>SHOTS.find(x=>x.title.split(' ').pop().toLowerCase()===n)).filter(Boolean).slice(0,2))}}
+      if(hard||!/none/i.test(use||''))msgs=[...base,{role:'assistant',content:plan},{role:'user',content:'Now implement that plan in the style of the main example. If the plan turns out wrong, correct it.'}]}
     const raw=await ask(msgs,eff,x=>{flow.push(x);if(x.includes('```'))status('Writing code, '+lines(x)+' lines')},why('Draft'));
     let made=expand(raw,ws);out=made.text;flow.stop();paint(out);
     if(made.failed.length){status('A patch didn’t match. Getting the full script…');
