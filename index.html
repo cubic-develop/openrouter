@@ -162,9 +162,25 @@ body.chat main{width:100%;margin:0;padding-inline:max(16px,calc((100% - 800px)/2
 .chip.done{animation:none;background:none;color:#7d8394;border-color:#2a2c34}@keyframes zoom{to{background-position:-250% 0}}
 body.busy #bar{border-color:#5b8cff;box-shadow:0 0 0 1px #5b8cff55,0 0 28px #5b8cff40}
 @media(prefers-reduced-motion:reduce){.chip{animation:none}}
+/* near-black theme, outlined wordmark, glass chat bar */
+body{background:#0a0a0a}
+#wordmark{position:fixed;left:3vw;bottom:0;width:94vw;height:min(64vh,30vw);z-index:-1;pointer-events:none;-webkit-mask-image:linear-gradient(#000 55%,transparent 96%);mask-image:linear-gradient(#000 55%,transparent 96%)}
+#wordmark text{font:600 330px Inter,system-ui,sans-serif;letter-spacing:0;fill:none;stroke:#fff;stroke-opacity:.16;stroke-width:1.2px;vector-effect:non-scaling-stroke}
+body.chat #wordmark{display:none}
+/* chat bar: solid centre, liquid glass rim */
+body #bar{background:#161616 padding-box;border:2px solid transparent!important;border-radius:32px;padding:13px 11px 10px;box-shadow:0 16px 40px #0008}
+body #bar::before{content:'';position:absolute;inset:-2px;border-radius:32px;padding:2px;pointer-events:none;background:linear-gradient(135deg,rgba(255,255,255,.34),rgba(255,255,255,.06) 28%,rgba(255,255,255,.05) 72%,rgba(255,255,255,.24));box-shadow:inset 0 1px 1px rgba(255,255,255,.45),inset 0 -1px 1px rgba(255,255,255,.22);-webkit-backdrop-filter:blur(2px) brightness(1.6) saturate(180%);backdrop-filter:blur(2px) brightness(1.6) saturate(180%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+body #bar:focus-within::before{filter:brightness(1.35)}
+body #menu{background:#141414;border-color:#2a2a2a}
+body #send{background:#8f8f8f;color:#111}
+body header button,body #snowbtn{font-family:"Geist Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;text-transform:uppercase;letter-spacing:.09em;font-size:12px}
+body header button,body #snowbtn{background-color:transparent;border-color:rgba(255,255,255,.2)}
+body header button.w{background:#fff;color:#000}
+body #gear{border:0}
 </style></head><body>
 <nav id="side" aria-label="Chats"><div class="top"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjMgMSA5NCAxMDgiPjxwYXRoIGQ9Ik04LjQgMjdMNTAgM0w5MS42IDI3TDcwLjggMzlMNTAgMjdMMjkuMiAzOVoiIGZpbGw9IiNmMmYyZjIiIHRyYW5zZm9ybT0icm90YXRlKDAgNTAgNTUpIi8+PHBhdGggZD0iTTguNCAyN0w1MCAzTDkxLjYgMjdMNzAuOCAzOUw1MCAyN0wyOS4yIDM5WiIgZmlsbD0iI2YyZjJmMiIgdHJhbnNmb3JtPSJyb3RhdGUoMTIwIDUwIDU1KSIvPjxwYXRoIGQ9Ik04LjQgMjdMNTAgM0w5MS42IDI3TDcwLjggMzlMNTAgMjdMMjkuMiAzOVoiIGZpbGw9IiNmMmYyZjIiIHRyYW5zZm9ybT0icm90YXRlKDI0MCA1MCA1NSkiLz48L3N2Zz4=" alt=""><button id="closeside" aria-label="Close sidebar"><svg viewBox="0 0 24 24" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2" /> <path d="M9 3v18" /> <path d="m16 15-3-3 3-3" /></svg></button></div>
 <button id="new"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" /> <path d="M18.375 2.625a1 1 0 0 1 3 3l-9.013 9.014a2 2 0 0 1-.853.505l-2.873.84a.5.5 0 0 1-.62-.62l.84-2.873a2 2 0 0 1 .506-.852z" /></svg>New chat</button><div id="chats"></div></nav>
+<svg id="wordmark" viewBox="0 0 1000 270" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><text x="10" y="260" textLength="980" lengthAdjust="spacingAndGlyphs">CUBIC</text></svg>
 <header><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjMgMSA5NCAxMDgiPjxwYXRoIGQ9Ik04LjQgMjdMNTAgM0w5MS42IDI3TDcwLjggMzlMNTAgMjdMMjkuMiAzOVoiIGZpbGw9IiNmMmYyZjIiIHRyYW5zZm9ybT0icm90YXRlKDAgNTAgNTUpIi8+PHBhdGggZD0iTTguNCAyN0w1MCAzTDkxLjYgMjdMNzAuOCAzOUw1MCAyN0wyOS4yIDM5WiIgZmlsbD0iI2YyZjJmMiIgdHJhbnNmb3JtPSJyb3RhdGUoMTIwIDUwIDU1KSIvPjxwYXRoIGQ9Ik04LjQgMjdMNTAgM0w5MS42IDI3TDcwLjggMzlMNTAgMjdMMjkuMiAzOVoiIGZpbGw9IiNmMmYyZjIiIHRyYW5zZm9ybT0icm90YXRlKDI0MCA1MCA1NSkiLz48L3N2Zz4=" alt="Open sidebar" id="home" role="button" tabindex="0" aria-expanded="false"><button id="meter" aria-label="Usage"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" pathLength="100"/><circle cx="12" cy="12" r="9" pathLength="100"/></svg></button><button id="gear" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z" /> <circle cx="12" cy="12" r="3" /></svg></button><button class="auth">Sign in</button><button class="auth w">Sign up</button></header>
 <main id="chat"><div id="hero"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjMgMSA5NCAxMDgiPjxwYXRoIGQ9Ik04LjQgMjdMNTAgM0w5MS42IDI3TDcwLjggMzlMNTAgMjdMMjkuMiAzOVoiIGZpbGw9IiNmMmYyZjIiIHRyYW5zZm9ybT0icm90YXRlKDAgNTAgNTUpIi8+PHBhdGggZD0iTTguNCAyN0w1MCAzTDkxLjYgMjdMNzAuOCAzOUw1MCAyN0wyOS4yIDM5WiIgZmlsbD0iI2YyZjJmMiIgdHJhbnNmb3JtPSJyb3RhdGUoMTIwIDUwIDU1KSIvPjxwYXRoIGQ9Ik04LjQgMjdMNTAgM0w5MS42IDI3TDcwLjggMzlMNTAgMjdMMjkuMiAzOVoiIGZpbGw9IiNmMmYyZjIiIHRyYW5zZm9ybT0icm90YXRlKDI0MCA1MCA1NSkiLz48L3N2Zz4=" alt="">Cubic Agent</div></main>
 <footer>
@@ -187,7 +203,7 @@ body.busy #bar{border-color:#5b8cff;box-shadow:0 0 0 1px #5b8cff55,0 0 28px #5b8
 <div id="lerr" role="alert" hidden></div>
 <button id="go" class="w" autofocus>Continue with OpenRouter<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3h6v6" /> <path d="M10 14 21 3" /> <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" /></svg></button>
 <small>The official Cubic Agent app by Cubic Studios. By continuing you agree to the <a class="legal">Terms</a> and <a class="legal">Privacy Policy</a>.</small></dialog>
-<dialog id="legal"><h2><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" /> <path d="M12 9v4" /> <path d="M12 17h.01" /></svg> About Cubic Agent</h2><p>Cubic Agent is made by Cubic Studios. Sign-in and models run through OpenRouter, a separate company. Your prompts, attached files and hierarchy are sent to OpenRouter and the model provider (DeepSeek V4.1 Flash or whichever model you choose), which may log them under their own policies. Your key is stored in this browser until you sign out, and chat history stays in this browser until you delete it. AI code can be wrong, so test it in a copy of your game.</p><button data-close class="w">I understand</button></dialog>
+<dialog id="legal"><h2><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" /> <path d="M12 9v4" /> <path d="M12 17h.01" /></svg> About Cubic Agent</h2><p>Cubic Agent is made by Cubic Studios. Sign-in and models run through OpenRouter, a separate company. Your prompts, attached files and hierarchy are sent to OpenRouter and the model provider (DeepSeek V4.1 Flash or whichever model you choose), which may log them under their own policies. Your key is stored in this browser until you sign out, and chat history stays in this browser until you delete it. AI code can be wrong, so test it in a copy of your game.</p><button data-close class="w">I understand</button><p>Code examples the AI studies: <a href="https://devforum.roblox.com/t/profilestore-save-your-player-data-easy-datastore-module/3190543" target="_blank" rel="noopener">excerpt of ProfileStore</a> by loleris, <a href="https://devforum.roblox.com/t/simplepath-pathfinding-module/1196762" target="_blank" rel="noopener">SimplePath</a> by grayzcale, <a href="https://devforum.roblox.com/t/raycast-hitbox-401-for-all-your-melee-needs/374482" target="_blank" rel="noopener">RaycastHitbox HitboxCaster</a> by Swordphin123, <a href="https://devforum.roblox.com/t/lua-signal-class-comparison-optimal-goodsignal-class/1387063" target="_blank" rel="noopener">GoodSignal</a> by stravant, <a href="https://devforum.roblox.com/t/topbarplus-v350-construct-topbar-icons-with-ease-customise-them-with-themes-dropdowns-captions-labels-and-more/1017485" target="_blank" rel="noopener">TopbarPlus</a> by ForeverHD, <a href="https://github.com/Sleitnick/RbxUtil" target="_blank" rel="noopener">RemoteSignal and Trove</a> by sleitnick, <a href="https://github.com/Fraktality/spr" target="_blank" rel="noopener">spr</a> by Fractality. MIT, Apache 2.0 and MPL 2.0 licences.</p></dialog>
 <dialog id="settings"><h2>Settings</h2><p id="who"></p><p id="use"></p><label id="blabel">Budget for the usage circle (USD) <input id="budget" type="number" min="0.5" step="0.5"></label> <button id="out"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" /> <polyline points="16 17 21 12 16 7" /> <line x1="21" x2="9" y1="12" y2="12" /></svg>Sign out</button> <button data-close>Close</button></dialog>
 <dialog id="hier" aria-label="Hierarchy Maker">
 <div class="hh"><b>Hierarchy Maker</b><small id="total"></small><button id="undo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5" /> <path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11" /></svg>Undo</button><button data-close class="w">Done</button></div>
@@ -199,6 +215,2853 @@ body.busy #bar{border-color:#5b8cff;box-shadow:0 0 0 1px #5b8cff55,0 0 28px #5b8
 <div class="end"><button id="cp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12h-8" /> <path d="M21 6H8" /> <path d="M21 18h-8" /> <path d="M3 6v4c0 1.1.9 2 2 2h3" /> <path d="M3 10v6c0 1.1.9 2 2 2h3" /></svg>Copy tree</button><button id="dl"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /> <polyline points="7 10 12 15 17 10" /> <line x1="12" x2="12" y1="15" y2="3" /></svg>Download builder script</button></div></aside></div>
 <div id="picker" hidden><div class="tools"><input id="cf" placeholder="Insert object" aria-label="Search classes"><button id="shut">Cancel</button></div><div id="classes"></div></div>
 <div id="toast" role="status"></div></dialog>
+<script type="text/plain" class="shot" data-title="UI built from code: excerpt of TopbarPlus" data-author="ForeverHD" data-source="https://devforum.roblox.com/t/topbarplus-v350-construct-topbar-icons-with-ease-customise-them-with-themes-dropdowns-captions-labels-and-more/1017485" data-keys="\b(g?uis?\b|screengui|button|menu|hud|interface|topbar|popup|frames?\b)\w*">
+-- I named this 'Widget' instead of 'Icon' to make a clear difference between the icon *object* and
+-- the icon (aka Widget) instance.
+-- This contains the core components of the icon such as the button, image, label and notice. It's
+-- also responsible for handling the automatic resizing of the widget (based upon image visibility and text length)
+
+return function(icon, Icon)
+
+	local Utility = require(script.Parent.Parent.Utility)
+	local hasSizedOnScreen = false
+
+	local widget = Instance.new("Frame")
+	widget:SetAttribute("WidgetUID", icon.UID)
+	widget.Name = "Widget"
+	widget.BackgroundTransparency = 1
+	widget.Visible = true
+	widget.ZIndex = 20
+	widget.Active = false
+	widget.ClipsDescendants = true
+
+	local button = Instance.new("Frame")
+	button.Name = "IconButton"
+	button.Visible = true
+	button.ZIndex = 2
+	button.BorderSizePixel = 0
+	button.Parent = widget
+	button.ClipsDescendants = true
+	button.Active = false -- This is essential for mobile scrollers to work when dragging
+	icon.deselected:Connect(function()
+		button.ClipsDescendants = true
+		task.delay(0.2, function()
+			if icon.isSelected then
+				button.ClipsDescendants = false
+			end
+		end)
+	end)
+
+	-- Account for PreferredTransparency which can be set by every player
+	local GuiService = game:GetService("GuiService")
+	icon:setBehaviour("IconButton", "BackgroundTransparency", function(value)
+		local preference = GuiService.PreferredTransparency
+		local newValue = value * preference
+		if value == 1 then
+			return value
+		end
+		return newValue
+	end)
+	icon.janitor:add(GuiService:GetPropertyChangedSignal("PreferredTransparency"):Connect(function()
+		icon:refreshAppearance(button, "BackgroundTransparency")
+	end))
+
+	local iconCorner = Instance.new("UICorner")
+	iconCorner:SetAttribute("Collective", "IconCorners")
+	iconCorner.Name = "UICorner"
+	iconCorner.Parent = button
+
+	local menu = require(script.Parent.Menu)(icon)
+	local menuUIListLayout = menu.MenuUIListLayout
+	local menuGap = menu.MenuGap
+	menu.Parent = button
+
+	local iconSpot = Instance.new("Frame")
+	iconSpot.Name = "IconSpot"
+	iconSpot.BackgroundColor3 = Color3.fromRGB(225, 225, 225)
+	iconSpot.BackgroundTransparency = 0.9
+	iconSpot.Visible = true
+	iconSpot.AnchorPoint = Vector2.new(0, 0.5)
+	iconSpot.ZIndex = 5
+	iconSpot.Parent = menu
+
+	local iconSpotCorner = iconCorner:Clone()
+	iconSpotCorner.Parent = iconSpot
+
+	local overlay = iconSpot:Clone()
+	overlay.UICorner.Name = "OverlayUICorner"
+	overlay.Name = "IconOverlay"
+	overlay.BackgroundColor3 = Color3.fromRGB(208, 217, 251)
+	overlay.ZIndex = iconSpot.ZIndex + 1
+	overlay.Size = UDim2.new(1, 0, 1, 0)
+	overlay.Position = UDim2.new(0, 0, 0, 0)
+	overlay.AnchorPoint = Vector2.new(0, 0)
+	overlay.Visible = false
+	overlay.Parent = iconSpot
+
+	local clickRegion = Instance.new("TextButton")
+	clickRegion:SetAttribute("CorrespondingIconUID", icon.UID)
+	clickRegion.Name = "ClickRegion"
+	clickRegion.BackgroundTransparency = 1
+	clickRegion.Visible = true
+	clickRegion.Text = ""
+	clickRegion.ZIndex = 20
+	clickRegion.Selectable = true
+	clickRegion.SelectionGroup = true
+	clickRegion.Parent = iconSpot
+	
+	local Gamepad = require(script.Parent.Parent.Features.Gamepad)
+	Gamepad.registerButton(clickRegion)
+
+	local clickRegionCorner = iconCorner:Clone()
+	clickRegionCorner.Parent = clickRegion
+
+	local contents = Instance.new("Frame")
+	contents.Name = "Contents"
+	contents.BackgroundTransparency = 1
+	contents.Size = UDim2.fromScale(1, 1)
+	contents.Parent = iconSpot
+
+	local contentsList = Instance.new("UIListLayout")
+	contentsList.Name = "ContentsList"
+	contentsList.FillDirection = Enum.FillDirection.Horizontal
+	contentsList.VerticalAlignment = Enum.VerticalAlignment.Center
+	contentsList.SortOrder = Enum.SortOrder.LayoutOrder
+	contentsList.VerticalFlex = Enum.UIFlexAlignment.SpaceEvenly
+	contentsList.Padding = UDim.new(0, 3)
+	contentsList.Parent = contents
+
+	local paddingLeft = Instance.new("Frame")
+	paddingLeft.Name = "PaddingLeft"
+	paddingLeft.LayoutOrder = 0
+	paddingLeft.ZIndex = 5
+	paddingLeft.BorderColor3 = Color3.fromRGB(0, 0, 0)
+	paddingLeft.BackgroundTransparency = 1
+	paddingLeft.BorderSizePixel = 0
+	paddingLeft.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+	paddingLeft.Parent = contents
+
+	local paddingCenter = Instance.new("Frame")
+	paddingCenter.Name = "PaddingCenter"
+	paddingCenter.LayoutOrder = 3
+	paddingCenter.ZIndex = 5
+	paddingCenter.Size = UDim2.new(0, 0, 1, 0)
+	paddingCenter.BorderColor3 = Color3.fromRGB(0, 0, 0)
+	paddingCenter.BackgroundTransparency = 1
+	paddingCenter.BorderSizePixel = 0
+	paddingCenter.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+	paddingCenter.Parent = contents
+
+	local paddingRight = Instance.new("Frame")
+	paddingRight.Name = "PaddingRight"
+	paddingRight.LayoutOrder = 7
+	paddingRight.ZIndex = 5
+	paddingRight.BorderColor3 = Color3.fromRGB(0, 0, 0)
+	paddingRight.BackgroundTransparency = 1
+	paddingRight.BorderSizePixel = 0
+	paddingRight.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+	paddingRight.Parent = contents
+
+	local iconLabelContainer = Instance.new("Frame")
+	iconLabelContainer.Name = "IconLabelContainer"
+	iconLabelContainer.LayoutOrder = 4
+	iconLabelContainer.ZIndex = 3
+	iconLabelContainer.AnchorPoint = Vector2.new(0, 0.5)
+	iconLabelContainer.Size = UDim2.new(0, 0, 0.5, 0)
+	iconLabelContainer.BackgroundTransparency = 1
+	iconLabelContainer.Position = UDim2.new(0.5, 0, 0.5, 0)
+	iconLabelContainer.Parent = contents
+
+	local iconLabel = Instance.new("TextLabel")
+	local viewportX = workspace.CurrentCamera.ViewportSize.X+200
+	iconLabel.Name = "IconLabel"
+	iconLabel.LayoutOrder = 4
+	iconLabel.ZIndex = 15
+	iconLabel.AnchorPoint = Vector2.new(0, 0)
+	iconLabel.Size = UDim2.new(0, viewportX, 1, 0)
+	iconLabel.ClipsDescendants = false
+	iconLabel.BackgroundTransparency = 1
+	iconLabel.Position = UDim2.fromScale(0, 0)
+	iconLabel.RichText = true
+	iconLabel.TextColor3 = Color3.fromRGB(247, 247, 248)
+	iconLabel.TextXAlignment = Enum.TextXAlignment.Left
+	iconLabel.Text = ""
+	iconLabel.TextWrapped = true
+	iconLabel.TextScaled = false
+	iconLabel.Active = false
+	iconLabel.AutoLocalize = true
+	iconLabel.Parent = iconLabelContainer
+
+	local iconImage = Instance.new("ImageLabel")
+	iconImage.Name = "IconImage"
+	iconImage.LayoutOrder = 2
+	iconImage.ZIndex = 15
+	iconImage.AnchorPoint = Vector2.new(0, 0.5)
+	iconImage.Size = UDim2.new(0, 0, 0.5, 0)
+	iconImage.BackgroundTransparency = 1
+	iconImage.Position = UDim2.new(0, 11, 0.5, 0)
+	iconImage.ScaleType = Enum.ScaleType.Stretch
+	iconImage.Active = false
+	iconImage.Parent = contents
+
+	-- [excerpt: rest of Widget left out]
+
+-- second file: Notice
+return function(icon, Icon)
+
+	local notice = Instance.new("Frame")
+	notice.Name = "Notice"
+	notice.ZIndex = 25
+	notice.AutomaticSize = Enum.AutomaticSize.X
+	notice.BorderColor3 = Color3.fromRGB(0, 0, 0)
+	notice.BorderSizePixel = 0
+	notice.BackgroundTransparency = 0.1
+	notice.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+	notice.Visible = false
+	notice.Parent = icon.widget
+
+	local UICorner = Instance.new("UICorner")
+	UICorner.CornerRadius = UDim.new(1, 0)
+	UICorner.Parent = notice
+
+	local UIStroke = Instance.new("UIStroke")
+	UIStroke.Parent = notice
+
+	local noticeLabel = Instance.new("TextLabel")
+	noticeLabel.Name = "NoticeLabel"
+	noticeLabel.ZIndex = 26
+	noticeLabel.AnchorPoint = Vector2.new(0.5, 0.5)
+	noticeLabel.AutomaticSize = Enum.AutomaticSize.X
+	noticeLabel.Size = UDim2.new(1, 0, 1, 0)
+	noticeLabel.BackgroundTransparency = 1
+	noticeLabel.Position = UDim2.new(0.5, 0, 0.515, 0)
+	noticeLabel.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+	noticeLabel.TextSize = 14
+	noticeLabel.TextColor3 = Color3.fromRGB(0, 0, 0)
+	noticeLabel.Text = "1"
+	noticeLabel.TextWrapped = true
+	noticeLabel.Font = Enum.Font.Arial
+	noticeLabel.Parent = notice
+	
+	local iconModule = script.Parent.Parent
+	local packages = iconModule.Packages
+	local Janitor = require(packages.Janitor)
+	local Signal = require(packages.GoodSignal)
+	local Utility = require(iconModule.Utility)
+	icon.noticeChanged:Connect(function(totalNotices)
+
+		-- Notice amount
+		if not totalNotices then
+			return
+		end
+		local exceeded99 = totalNotices > 99
+		local customLabel = icon.noticeLabelText
+		local noticeDisplay = customLabel or (exceeded99 and "99+") or totalNotices
+		noticeLabel.Text = noticeDisplay
+		if exceeded99 and not customLabel then
+			noticeLabel.TextSize = 11
+		end
+
+		-- Should enable
+		local enabled = true
+		if totalNotices < 1 then
+			enabled = false
+		end
+		local parentIcon = Icon.getIconByUID(icon.parentIconUID)
+		local dropdownOrMenuActive = #icon.dropdownIcons > 0 or #icon.menuIcons > 0
+		if icon.isSelected and dropdownOrMenuActive then
+			enabled = false
+		elseif parentIcon and not parentIcon.isSelected then
+			enabled = false
+		end
+		Utility.setVisible(notice, enabled, "NoticeHandler")
+
+	end)
+	icon.noticeStarted:Connect(function(customClearSignal, noticeId)
+	
+		if not customClearSignal then
+			customClearSignal = icon.deselected
+		end
+		local parentIcon = Icon.getIconByUID(icon.parentIconUID)
+		if parentIcon then
+			parentIcon:notify(customClearSignal)
+		end
+		
+		local noticeJanitor = icon.janitor:add(Janitor.new())
+		local noticeComplete = noticeJanitor:add(Signal.new())
+		noticeJanitor:add(icon.endNotices:Connect(function()
+			noticeComplete:Fire()
+		end))
+		noticeJanitor:add(customClearSignal:Connect(function()
+			noticeComplete:Fire()
+		end))
+		noticeId = noticeId or Utility.generateUID()
+		icon.notices[noticeId] = {
+			completeSignal = noticeComplete,
+			clearNoticeEvent = customClearSignal,
+		}
+		local function updateNotice()
+			icon.noticeChanged:Fire(icon.totalNotices)
+		end
+		icon.notified:Fire(noticeId)
+		icon.totalNotices += 1
+		updateNotice()
+		noticeComplete:Once(function()
+			noticeJanitor:destroy()
+			icon.totalNotices -= 1
+			icon.notices[noticeId] = nil
+			updateNotice()
+		end)
+	end)
+	
+	-- Establish the notice
+	notice:SetAttribute("ClipToJoinedParent", true)
+	icon:clipOutside(notice)
+	
+	return notice
+end
+</script>
+<script type="text/plain" class="shot" data-title="Player data: excerpt of ProfileStore" data-author="loleris" data-source="https://devforum.roblox.com/t/profilestore-save-your-player-data-easy-datastore-module/3190543" data-keys="\b(save|saving|data|coins?|cash|money|currency|leaderstats|inventory|xp|level|progress|shop|tycoon|pera)\w*">
+local function DeepCopyTable(t)
+	local copy = {}
+	for key, value in pairs(t) do
+		if type(value) == "table" then
+			copy[key] = DeepCopyTable(value)
+		else
+			copy[key] = value
+		end
+	end
+	return copy
+end
+
+local function ReconcileTable(target, template)
+	for k, v in pairs(template) do
+		if type(k) == "string" then -- Only string keys will be reconciled
+			if target[k] == nil then
+				if type(v) == "table" then
+					target[k] = DeepCopyTable(v)
+				else
+					target[k] = v
+				end
+			elseif type(target[k]) == "table" and type(v) == "table" then
+				ReconcileTable(target[k], v)
+			end
+		end
+	end
+end
+
+
+-- [excerpt: unrelated code left out]
+
+function Profile.New(raw_data, key_info, profile_store, key, is_mock, session_token)
+
+	local data = raw_data.Data or {}
+	local session = raw_data.MetaData and raw_data.MetaData.ActiveSession or nil
+
+	local global_updates = raw_data.GlobalUpdates and raw_data.GlobalUpdates[2] or {}
+	local received_global_updates = {}
+
+	for _, update in ipairs(global_updates) do
+		received_global_updates[update[1]] = true
+	end
+
+	local self = {
+
+		Data = data,
+		LastSavedData = DeepCopyTable(data),
+
+		FirstSessionTime = raw_data.MetaData and raw_data.MetaData.ProfileCreateTime or 0,
+		SessionLoadCount = raw_data.MetaData and raw_data.MetaData.SessionLoadCount or 0,
+		Session = session and {PlaceId = session[1], JobId = session[2]},
+
+		RobloxMetaData = raw_data.RobloxMetaData or {},
+		UserIds = raw_data.UserIds or {},
+		KeyInfo = key_info,
+
+		OnAfterSave = Signal.New(),
+		OnSave = Signal.New(),
+		OnLastSave = Signal.New(),
+		OnSessionEnd = Signal.New(),
+
+		ProfileStore = profile_store,
+		Key = key,
+
+		load_timestamp = os.clock(),
+		is_mock = is_mock,
+		session_token = session_token or "",
+		load_index = raw_data.MetaData and raw_data.MetaData.SessionLoadCount or 0,
+		locked_global_updates = {},
+		received_global_updates = received_global_updates,
+		message_handlers = {},
+		global_updates = global_updates,
+
+	}
+	setmetatable(self, Profile)
+
+	return self
+
+end
+
+function Profile:IsActive()
+	return ActiveSessionCheck[self.session_token] == self
+end
+
+function Profile:Reconcile()
+	ReconcileTable(self.Data, self.ProfileStore.template)
+end
+
+function Profile:EndSession()
+	if self:IsActive() == true then
+		task.spawn(SaveProfileAsync, self, true, nil, "Manual") -- Call save function in a new thread with release_from_session = true
+	end
+end
+
+function Profile:AddUserId(user_id) -- Associates user_id with profile (GDPR compliance)
+
+	if type(user_id) ~= "number" or user_id % 1 ~= 0 then
+		warn(`[{script.Name}]: Invalid UserId argument for :AddUserId() ({tostring(user_id)}); Traceback:\n` .. debug.traceback())
+		return
+	end
+
+	if user_id < 0 and self.is_mock ~= true and DataStoreState == "Access" then
+		return -- Avoid giving real Roblox APIs negative UserId's
+	end
+
+	if table.find(self.UserIds, user_id) == nil then
+		table.insert(self.UserIds, user_id)
+	end
+
+end
+
+function Profile:RemoveUserId(user_id) -- Removes user_id association with profile (safe function)
+
+	if type(user_id) ~= "number" or user_id % 1 ~= 0 then
+		warn(`[{script.Name}]: Invalid UserId argument for :RemoveUserId() ({tostring(user_id)}); Traceback:\n` .. debug.traceback())
+		return
+	end
+
+	local index = table.find(self.UserIds, user_id)
+
+	if index ~= nil then
+		table.remove(self.UserIds, index)
+	end
+
+end
+
+function Profile:SetAsync() -- Saves the profile to the DataStore and removes the session lock
+
+	if self.view_mode ~= true then
+		error(`[{script.Name}]: :SetAsync() can only be used in view mode`)
+	end
+
+	SaveProfileAsync(self, nil, true)
+
+end
+
+function Profile:MessageHandler(fn)
+
+	if type(fn) ~= "function" then
+		error(`[{script.Name}]: fn argument is not a function`)
+	end
+
+	if self.view_mode ~= true and self:IsActive() ~= true then
+		return -- Don't process messages if the profile session was ended
+	end
+
+	local locked_updates = self.locked_global_updates
+	table.insert(self.message_handlers, fn)
+
+	for _, update in ipairs(self.global_updates) do
+
+		local index = update[1]
+		local update_data = update[#update] -- Backwards compatibility with ProfileService
+
+		if locked_updates[index] ~= true then
+
+			local processed_callback = function()
+				locked_updates[index] = true
+			end
+			
+			local send_update_data = DeepCopyTable(update_data)
+
+			task.spawn(fn, send_update_data, processed_callback)
+
+		end
+
+	end
+
+end
+
+function Profile:Save()
+	
+	if self.view_mode == true then
+		error(`[{script.Name}]: Can't save profile in view mode; Should you be calling :SetAsync() instead?`)
+	end
+	
+	if self:IsActive() == false then
+		warn(`[{script.Name}]: Attempted saving an inactive profile (STORE:{self.ProfileStore.Name}; KEY:{self.Key});`
+			.. ` Traceback:\n` .. debug.traceback())
+		return
+	end
+	
+	-- Move the profile right behind the auto save index to delay the next auto save for it:
+	RemoveProfileFromAutoSave(self)
+	AddProfileToAutoSave(self)
+	
+	-- Perform save in new thread:
+	task.spawn(SaveProfileAsync, self)
+
+end
+
+local ProfileStore: ProfileStoreModule = {
+
+	IsClosing = false,
+	IsCriticalState = false,
+	OnError = OnError, -- (message, store_name, profile_key)
+	OnOverwrite = OnOverwrite, -- (store_name, profile_key)
+	OnCriticalToggle = Signal.New(), -- (is_critical)
+	DataStoreState = "NotReady", -- ("NotReady", "NoInternet", "NoAccess", "Access")
+
+}
+</script>
+<script type="text/plain" class="shot" data-title="NPC pathfinding: SimplePath" data-author="grayzcale" data-source="https://devforum.roblox.com/t/simplepath-pathfinding-module/1196762" data-keys="\b(npc|enem|zombie|monster|pathfind|follow|chase|patrol|pet|kalaban)\w*">
+--[[
+-------------------------------------------------------------------
+
+Created by: @V3N0M_Z
+Reference: https://v3n0m-z.github.io/RBLX-SimplePath/
+License: MIT
+
+---------------------------------------------------------------------
+]]
+
+local DEFAULT_SETTINGS = {
+
+	TIME_VARIANCE = 0.07;
+
+	COMPARISON_CHECKS = 1;
+
+	JUMP_WHEN_STUCK = true;
+}
+
+---------------------------------------------------------------------
+
+local PathfindingService = game:GetService("PathfindingService")
+local Players = game:GetService("Players")
+local function output(func, msg)
+	func(((func == error and "SimplePath Error: ") or "SimplePath: ")..msg)
+end
+local Path = {
+	StatusType = {
+		Idle = "Idle";
+		Active = "Active";
+	};
+	ErrorType = {
+		LimitReached = "LimitReached";
+		TargetUnreachable = "TargetUnreachable";
+		ComputationError = "ComputationError";
+		AgentStuck = "AgentStuck";
+	};
+}
+Path.__index = function(table, index)
+	if index == "Stopped" and not table._humanoid then
+		output(error, "Attempt to use Path.Stopped on a non-humanoid.")
+	end
+	return (table._events[index] and table._events[index].Event)
+		or (index == "LastError" and table._lastError)
+		or (index == "Status" and table._status)
+		or Path[index]
+end
+
+--Used to visualize waypoints
+local visualWaypoint = Instance.new("Part")
+visualWaypoint.Size = Vector3.new(0.3, 0.3, 0.3)
+visualWaypoint.Anchored = true
+visualWaypoint.CanCollide = false
+visualWaypoint.Material = Enum.Material.Neon
+visualWaypoint.Shape = Enum.PartType.Ball
+
+--[[ PRIVATE FUNCTIONS ]]--
+local function declareError(self, errorType)
+	self._lastError = errorType
+	self._events.Error:Fire(errorType)
+end
+
+--Create visual waypoints
+local function createVisualWaypoints(waypoints)
+	local visualWaypoints = {}
+	for _, waypoint in ipairs(waypoints) do
+		local visualWaypointClone = visualWaypoint:Clone()
+		visualWaypointClone.Position = waypoint.Position
+		visualWaypointClone.Parent = workspace
+		visualWaypointClone.Color =
+			(waypoint == waypoints[#waypoints] and Color3.fromRGB(0, 255, 0))
+			or (waypoint.Action == Enum.PathWaypointAction.Jump and Color3.fromRGB(255, 0, 0))
+			or Color3.fromRGB(255, 139, 0)
+		table.insert(visualWaypoints, visualWaypointClone)
+	end
+	return visualWaypoints
+end
+
+--Destroy visual waypoints
+local function destroyVisualWaypoints(waypoints)
+	if waypoints then
+		for _, waypoint in ipairs(waypoints) do
+			waypoint:Destroy()
+		end
+	end
+	return
+end
+
+--Get initial waypoint for non-humanoid
+local function getNonHumanoidWaypoint(self)
+	--Account for multiple waypoints that are sometimes in the same place
+	for i = 2, #self._waypoints do
+		if (self._waypoints[i].Position - self._waypoints[i - 1].Position).Magnitude > 0.1 then
+			return i
+		end
+	end
+	return 2
+end
+
+--Make NPC jump
+local function setJumpState(self)
+	pcall(function()
+		if self._humanoid:GetState() ~= Enum.HumanoidStateType.Jumping and self._humanoid:GetState() ~= Enum.HumanoidStateType.Freefall then
+			self._humanoid:ChangeState(Enum.HumanoidStateType.Jumping)
+		end
+	end)
+end
+
+--Primary move function
+local function move(self)
+	if self._waypoints[self._currentWaypoint].Action == Enum.PathWaypointAction.Jump then
+		setJumpState(self)
+	end
+	self._humanoid:MoveTo(self._waypoints[self._currentWaypoint].Position)
+end
+
+--Disconnect MoveToFinished connection when pathfinding ends
+local function disconnectMoveConnection(self)
+	self._moveConnection:Disconnect()
+	self._moveConnection = nil
+end
+
+--Fire the WaypointReached event
+local function invokeWaypointReached(self)
+	local lastWaypoint = self._waypoints[self._currentWaypoint - 1]
+	local nextWaypoint = self._waypoints[self._currentWaypoint]
+	self._events.WaypointReached:Fire(self._agent, lastWaypoint, nextWaypoint)
+end
+
+local function moveToFinished(self, reached)
+	
+	--Stop execution if Path is destroyed
+	if not getmetatable(self) then return end
+
+	--Handle case for non-humanoids
+	if not self._humanoid then
+		if reached and self._currentWaypoint + 1 <= #self._waypoints then
+			invokeWaypointReached(self)
+			self._currentWaypoint += 1
+		elseif reached then
+			self._visualWaypoints = destroyVisualWaypoints(self._visualWaypoints)
+			self._target = nil
+			self._events.Reached:Fire(self._agent, self._waypoints[self._currentWaypoint])
+		else
+			self._visualWaypoints = destroyVisualWaypoints(self._visualWaypoints)
+			self._target = nil
+			declareError(self, self.ErrorType.TargetUnreachable)
+		end
+		return
+	end
+
+	if reached and self._currentWaypoint + 1 <= #self._waypoints  then --Waypoint reached
+		if self._currentWaypoint + 1 < #self._waypoints then
+			invokeWaypointReached(self)
+		end
+		self._currentWaypoint += 1
+		move(self)
+	elseif reached then --Target reached, pathfinding ends
+		disconnectMoveConnection(self)
+		self._status = Path.StatusType.Idle
+		self._visualWaypoints = destroyVisualWaypoints(self._visualWaypoints)
+		self._events.Reached:Fire(self._agent, self._waypoints[self._currentWaypoint])
+	else --Target unreachable
+		disconnectMoveConnection(self)
+		self._status = Path.StatusType.Idle
+		self._visualWaypoints = destroyVisualWaypoints(self._visualWaypoints)
+		declareError(self, self.ErrorType.TargetUnreachable)
+	end
+end
+
+--Refer to Settings.COMPARISON_CHECKS
+local function comparePosition(self)
+	if self._currentWaypoint == #self._waypoints then return end
+	self._position._count = ((self._agent.PrimaryPart.Position - self._position._last).Magnitude <= 0.07 and (self._position._count + 1)) or 0
+	self._position._last = self._agent.PrimaryPart.Position
+	if self._position._count >= self._settings.COMPARISON_CHECKS then
+		if self._settings.JUMP_WHEN_STUCK then
+			setJumpState(self)
+		end
+		declareError(self, self.ErrorType.AgentStuck)
+	end
+end
+
+--[[ STATIC METHODS ]]--
+function Path.GetNearestCharacter(fromPosition)
+	local character, dist = nil, math.huge
+	for _, player in ipairs(Players:GetPlayers()) do
+		if player.Character and (player.Character.PrimaryPart.Position - fromPosition).Magnitude < dist then
+			character, dist = player.Character, (player.Character.PrimaryPart.Position - fromPosition).Magnitude
+		end
+	end
+	return character
+end
+
+--[[ CONSTRUCTOR ]]--
+function Path.new(agent, agentParameters, override)
+	if not (agent and agent:IsA("Model") and agent.PrimaryPart) then
+		output(error, "Pathfinding agent must be a valid Model Instance with a set PrimaryPart.")
+	end
+
+	local self = setmetatable({
+		_settings = override or DEFAULT_SETTINGS;
+		_events = {
+			Reached = Instance.new("BindableEvent");
+			WaypointReached = Instance.new("BindableEvent");
+			Blocked = Instance.new("BindableEvent");
+			Error = Instance.new("BindableEvent");
+			Stopped = Instance.new("BindableEvent");
+		};
+		_agent = agent;
+		_humanoid = agent:FindFirstChildOfClass("Humanoid");
+		_path = PathfindingService:CreatePath(agentParameters);
+		_status = "Idle";
+		_t = 0;
+		_position = {
+			_last = Vector3.new();
+			_count = 0;
+		};
+	}, Path)
+
+	--Configure settings
+	for setting, value in pairs(DEFAULT_SETTINGS) do
+		self._settings[setting] = self._settings[setting] == nil and value or self._settings[setting]
+	end
+
+	--Path blocked connection
+	self._path.Blocked:Connect(function(...)
+		if (self._currentWaypoint <= ... and self._currentWaypoint + 1 >= ...) and self._humanoid then
+			setJumpState(self)
+			self._events.Blocked:Fire(self._agent, self._waypoints[...])
+		end
+	end)
+
+	return self
+end
+
+
+--[[ NON-STATIC METHODS ]]--
+function Path:Destroy()
+	for _, event in ipairs(self._events) do
+		event:Destroy()
+	end
+	self._events = nil
+	if rawget(self, "_visualWaypoints") then
+		self._visualWaypoints = destroyVisualWaypoints(self._visualWaypoints)
+	end
+	self._path:Destroy()
+	setmetatable(self, nil)
+	for k, _ in pairs(self) do
+		self[k] = nil
+	end
+end
+
+function Path:Stop()
+	if not self._humanoid then
+		output(error, "Attempt to call Path:Stop() on a non-humanoid.")
+		return
+	end
+	if self._status == Path.StatusType.Idle then
+		output(function(m)
+			warn(debug.traceback(m))
+		end, "Attempt to run Path:Stop() in idle state")
+		return
+	end
+	disconnectMoveConnection(self)
+	self._status = Path.StatusType.Idle
+	self._visualWaypoints = destroyVisualWaypoints(self._visualWaypoints)
+	self._events.Stopped:Fire(self._model)
+end
+
+function Path:Run(target)
+
+	--Non-humanoid handle case
+	if not target and not self._humanoid and self._target then
+		moveToFinished(self, true)
+		return
+	end
+
+	--Parameter check
+	if not (target and (typeof(target) == "Vector3" or target:IsA("BasePart"))) then
+		output(error, "Pathfinding target must be a valid Vector3 or BasePart.")
+	end
+
+	--Refer to Settings.TIME_VARIANCE
+	if os.clock() - self._t <= self._settings.TIME_VARIANCE and self._humanoid then
+		task.wait(os.clock() - self._t)
+		declareError(self, self.ErrorType.LimitReached)
+		return false
+	elseif self._humanoid then
+		self._t = os.clock()
+	end
+
+	--Compute path
+	local pathComputed, _ = pcall(function()
+		self._path:ComputeAsync(self._agent.PrimaryPart.Position, (typeof(target) == "Vector3" and target) or target.Position)
+	end)
+
+	--Make sure path computation is successful
+	if not pathComputed
+		or self._path.Status == Enum.PathStatus.NoPath
+		or #self._path:GetWaypoints() < 2
+		or (self._humanoid and self._humanoid:GetState() == Enum.HumanoidStateType.Freefall) then
+		self._visualWaypoints = destroyVisualWaypoints(self._visualWaypoints)
+		task.wait()
+		declareError(self, self.ErrorType.ComputationError)
+		return false
+	end
+
+	--Set status to active; pathfinding starts
+	self._status = (self._humanoid and Path.StatusType.Active) or Path.StatusType.Idle
+	self._target = target
+
+	--Set network owner to server to prevent "hops"
+	pcall(function()
+		self._agent.PrimaryPart:SetNetworkOwner(nil)
+	end)
+
+	--Initialize waypoints
+	self._waypoints = self._path:GetWaypoints()
+	self._currentWaypoint = 2
+
+	--Refer to Settings.COMPARISON_CHECKS
+	if self._humanoid then
+		comparePosition(self)
+	end
+
+	--Visualize waypoints
+	destroyVisualWaypoints(self._visualWaypoints)
+	self._visualWaypoints = (self.Visualize and createVisualWaypoints(self._waypoints))
+
+	--Create a new move connection if it doesn't exist already
+	self._moveConnection = self._humanoid and (self._moveConnection or self._humanoid.MoveToFinished:Connect(function(...)
+		moveToFinished(self, ...)
+	end))
+
+	--Begin pathfinding
+	if self._humanoid then
+		self._humanoid:MoveTo(self._waypoints[self._currentWaypoint].Position)
+	elseif #self._waypoints == 2 then
+		self._target = nil
+		self._visualWaypoints = destroyVisualWaypoints(self._visualWaypoints)
+		self._events.Reached:Fire(self._agent, self._waypoints[2])
+	else
+		self._currentWaypoint = getNonHumanoidWaypoint(self)
+		moveToFinished(self, true)
+	end
+	return true
+end
+
+return Path
+</script>
+<script type="text/plain" class="shot" data-title="Melee hit detection: RaycastHitbox HitboxCaster" data-author="Swordphin123" data-source="https://devforum.roblox.com/t/raycast-hitbox-401-for-all-your-melee-needs/374482" data-keys="\b(sword|melee|hitbox|punch|combat|weapon|attack|damage|swing|fight|espada)\w*">
+--!nocheck
+--- Creates and manages the hitbox class
+-- @author Swordphin123
+
+-- Instance options
+local DEFAULT_ATTACHMENT_INSTANCE: string = "DmgPoint"
+local DEFAULT_GROUP_NAME_INSTANCE: string = "Group"
+
+-- Debug / Test ray visual options
+local DEFAULT_DEBUGGER_RAY_DURATION: number = 0.25
+
+-- Debug Message options
+local DEFAULT_DEBUG_LOGGER_PREFIX: string = "[ Raycast Hitbox V4 ]\n"
+local DEFAULT_MISSING_ATTACHMENTS: string = "No attachments found in object: %s. Can be safely ignored if using SetPoints."
+local DEFAULT_ATTACH_COUNT_NOTICE: string = "%s attachments found in object: %s."
+
+-- Hitbox values
+local MINIMUM_SECONDS_SCHEDULER: number = 1 / 60
+local DEFAULT_SIMULATION_TYPE: RBXScriptSignal = game:GetService("RunService").Heartbeat
+
+--- Variable definitions
+local CollectionService: CollectionService = game:GetService("CollectionService")
+local VisualizerCache = require(script.Parent.VisualizerCache)
+
+local ActiveHitboxes: {[number]: any} = {}
+local Solvers: Instance = script.Parent:WaitForChild("Solvers")
+
+local Hitbox = {}
+Hitbox.__index = Hitbox
+Hitbox.__type = "RaycastHitbox"
+
+Hitbox.CastModes = {
+	LinkAttachments = 1,
+	Attachment = 2,
+	Vector3 = 3,
+	Bone = 4,
+}
+
+--- Point type
+type Point = {
+	Group: string?,
+	CastMode: number,
+	LastPosition: Vector3?,
+	WorldSpace: Vector3?,
+	Instances: {[number]: Instance | Vector3}
+}
+
+-- AdornmentData type
+type AdornmentData = VisualizerCache.AdornmentData
+
+--- Activates the raycasts for the hitbox object.
+--- The hitbox will automatically stop and restart if the hitbox was already casting.
+-- @param optional number parameter to automatically turn off the hitbox after 'n' seconds
+function Hitbox:HitStart(seconds: number?)
+	if self.HitboxActive then
+		self:HitStop()
+	end
+
+	if seconds then
+		self.HitboxStopTime = os.clock() + math.max(MINIMUM_SECONDS_SCHEDULER, seconds)
+	end
+
+	self.HitboxActive = true
+end
+
+--- Disables the raycasts for the hitbox object, and clears all current hit targets.
+--- Also automatically cancels any current time scheduling for the current hitbox.
+function Hitbox:HitStop()
+	self.HitboxActive = false
+	self.HitboxStopTime = 0
+	table.clear(self.HitboxHitList)
+end
+
+--- Queues the hitbox to be destroyed in the next frame
+function Hitbox:Destroy()
+	self.HitboxPendingRemoval = true
+
+	if self.HitboxObject then
+		CollectionService:RemoveTag(self.HitboxObject, self.Tag)
+	end
+
+	self:HitStop()
+	self.OnHit:Destroy()
+	self.OnUpdate:Destroy()
+	self.HitboxRaycastPoints = nil
+	self.HitboxObject = nil
+end
+
+--- Searches for attachments for the given instance (if applicable)
+function Hitbox:Recalibrate()
+	local descendants: {[number]: Instance} = self.HitboxObject:GetDescendants()
+	local attachmentCount: number = 0
+
+	--- Remove all previous attachments
+	for i = #self.HitboxRaycastPoints, 1, -1 do
+		if self.HitboxRaycastPoints[i].CastMode == Hitbox.CastModes.Attachment then
+			table.remove(self.HitboxRaycastPoints, i)
+		end
+	end
+
+	for _, attachment: any in ipairs(descendants) do
+		if not attachment:IsA("Attachment") or attachment.Name ~= DEFAULT_ATTACHMENT_INSTANCE then
+			continue
+		end
+
+		local group: string? = attachment:GetAttribute(DEFAULT_GROUP_NAME_INSTANCE)
+		local point: Point = self:_CreatePoint(group, Hitbox.CastModes.Attachment, attachment.WorldPosition)
+
+		table.insert(point.Instances, attachment)
+		table.insert(self.HitboxRaycastPoints, point)
+
+		attachmentCount += 1
+	end
+
+	if self.DebugLog then
+		print(string.format("%s%s", DEFAULT_DEBUG_LOGGER_PREFIX,
+			attachmentCount > 0 and string.format(DEFAULT_ATTACH_COUNT_NOTICE, attachmentCount, self.HitboxObject.Name) or
+				string.format(DEFAULT_MISSING_ATTACHMENTS, self.HitboxObject.Name))
+		)
+	end
+end
+
+--- Creates a link between two attachments. The module will constantly raycast between these two attachments.
+-- @param attachment1 Attachment object (can have a group attribute)
+-- @param attachment2 Attachment object
+function Hitbox:LinkAttachments(attachment1: Attachment, attachment2: Attachment)
+	local group: string? = attachment1:GetAttribute(DEFAULT_GROUP_NAME_INSTANCE)
+	local point: Point = self:_CreatePoint(group, Hitbox.CastModes.LinkAttachments)
+
+	point.Instances[1] = attachment1
+	point.Instances[2] = attachment2
+	table.insert(self.HitboxRaycastPoints, point)
+end
+
+--- Removes the link of an attachment. Putting one of any of the two original attachments you used in LinkAttachment will automatically sever the other
+-- @param attachment
+function Hitbox:UnlinkAttachments(attachment: Attachment)
+	for i = #self.HitboxRaycastPoints, 1, -1 do
+		if #self.HitboxRaycastPoints[i].Instances >= 2 then
+			if self.HitboxRaycastPoints[i].Instances[1] == attachment or self.HitboxRaycastPoints[i].Instances[2] == attachment then
+				table.remove(self.HitboxRaycastPoints, i)
+			end
+		end
+	end
+end
+
+--- Creates raycast points using only vector3 values.
+-- @param object BasePart or Bone, the part you want the points to be locally offset from
+-- @param table of vector3 values that are in local space relative to the basePart or bone
+-- @param optional group string parameter that names the group these points belong to
+function Hitbox:SetPoints(object: BasePart | Bone, vectorPoints: {[number]: Vector3}, group: string?)
+	for _: number, vector: Vector3 in ipairs(vectorPoints) do
+		local point: Point = self:_CreatePoint(group, Hitbox.CastModes[object:IsA("Bone") and "Bone" or "Vector3"])
+
+		point.Instances[1] = object
+		point.Instances[2] = vector
+		table.insert(self.HitboxRaycastPoints, point)
+	end
+end
+
+--- Removes raycast points using only vector3 values. Use the same vector3 table from SetPoints
+-- @param object BasePart or Bone, the original instance you used for SetPoints
+-- @param table of vector values that are in local space relative to the basePart
+function Hitbox:RemovePoints(object: BasePart | Bone, vectorPoints: {[number]: Vector3})
+	for i = #self.HitboxRaycastPoints, 1, -1 do
+		local part = (self.HitboxRaycastPoints[i] :: Point).Instances[1]
+
+		if part == object then
+			local originalVector = (self.HitboxRaycastPoints[i] :: Point).Instances[2]
+
+			for _: number, vector: Vector3 in ipairs(vectorPoints) do
+				if vector == originalVector :: Vector3 then
+					table.remove(self.HitboxRaycastPoints, i)
+					break
+				end
+			end
+		end
+	end
+end
+
+--- Internal function that returns a point type
+-- @param group string name
+-- @param castMode numeric enum value
+-- @param lastPosition Vector3 value
+function Hitbox:_CreatePoint(group: string?, castMode: number, lastPosition: Vector3?): Point
+	return {
+		Group = group,
+		CastMode = castMode,
+		LastPosition = lastPosition,
+		WorldSpace = nil,
+		Instances = {},
+	}
+end
+
+--- Internal function that finds an existing hitbox from a given instance
+-- @param instance object
+function Hitbox:_FindHitbox(object: any)
+	for _: number, hitbox: any in ipairs(ActiveHitboxes) do
+		if not hitbox.HitboxPendingRemoval and hitbox.HitboxObject == object then
+			return hitbox
+		end
+	end
+end
+
+--- Runs for the very first time whenever a hitbox is created
+--- Do not run this more than once, you may introduce memory leaks if you do so
+function Hitbox:_Init()
+	if not self.HitboxObject then return end
+
+	local tagConnection: RBXScriptConnection
+
+	local function onTagRemoved(instance: Instance)
+		if instance == self.HitboxObject then
+			tagConnection:Disconnect()
+			self:Destroy()
+		end
+	end
+
+	self:Recalibrate()
+	table.insert(ActiveHitboxes, self)
+	CollectionService:AddTag(self.HitboxObject, self.Tag)
+
+	tagConnection = CollectionService:GetInstanceRemovedSignal(self.Tag):Connect(onTagRemoved)
+end
+
+local function Init()
+	--- Reserve table sizing for solver tables
+	local solversCache: {[number]: any} = table.create(#Solvers:GetChildren())
+
+	DEFAULT_SIMULATION_TYPE:Connect(function(step: number)
+		--- Iterate through all the hitboxes
+		for i = #ActiveHitboxes, 1, -1 do
+			--- Skip this hitbox if the hitbox will be garbage collected this frame
+			if ActiveHitboxes[i].HitboxPendingRemoval then
+				local hitbox: any = table.remove(ActiveHitboxes, i)
+				table.clear(hitbox)
+				setmetatable(hitbox, nil)
+				continue
+			end
+
+			for _: number, point: Point in ipairs(ActiveHitboxes[i].HitboxRaycastPoints) do
+				--- Reset this point if the hitbox is inactive
+				if not ActiveHitboxes[i].HitboxActive then
+					point.LastPosition = nil
+					continue
+				end
+
+				--- Calculate rays
+				local castMode: any = solversCache[point.CastMode]
+				local origin: Vector3, direction: Vector3 = castMode:Solve(point)
+				local raycastResult: RaycastResult = workspace:Raycast(origin, direction, ActiveHitboxes[i].RaycastParams)
+
+				--- Draw debug rays
+				if ActiveHitboxes[i].Visualizer then
+					local adornmentData: AdornmentData? = VisualizerCache:GetAdornment()
+
+					if adornmentData then
+						local debugStartPosition: CFrame = castMode:Visualize(point)
+						adornmentData.Adornment.Length = direction.Magnitude
+						adornmentData.Adornment.CFrame = debugStartPosition
+					end
+				end
+
+				--- Update the current point's position
+				point.LastPosition = castMode:UpdateToNextPosition(point)
+
+				--- If a ray detected a hit
+				if raycastResult then
+					local part: BasePart = raycastResult.Instance
+					local model: Instance?
+					local humanoid: Instance?
+					local target: Instance?
+
+					if ActiveHitboxes[i].DetectionMode == 1 then
+						model = part:FindFirstAncestorOfClass("Model")
+						if model then
+							humanoid = model:FindFirstChildOfClass("Humanoid")
+						end
+						target = humanoid
+					else
+						target = part
+					end
+
+					--- Found a target. Fire the OnHit event
+					if target then
+						if ActiveHitboxes[i].DetectionMode <= 2 then
+							if ActiveHitboxes[i].HitboxHitList[target] then
+								continue
+							else
+								ActiveHitboxes[i].HitboxHitList[target] = true
+							end
+						end
+
+						ActiveHitboxes[i].OnHit:Fire(part, humanoid, raycastResult, point.Group)
+					end
+				end
+
+				--- Hitbox Time scheduler
+				if ActiveHitboxes[i].HitboxStopTime > 0 then
+					if ActiveHitboxes[i].HitboxStopTime <= os.clock() then
+						ActiveHitboxes[i]:HitStop()
+					end
+				end
+
+				--- OnUpdate event that fires every frame for every point
+				ActiveHitboxes[i].OnUpdate:Fire(point.LastPosition)
+
+				--- Update SignalType
+				if ActiveHitboxes[i].OnUpdate._signalType ~= ActiveHitboxes[i].SignalType then
+					ActiveHitboxes[i].OnUpdate._signalType = ActiveHitboxes[i].SignalType
+					ActiveHitboxes[i].OnHit._signalType = ActiveHitboxes[i].SignalType
+				end
+			end
+		end
+
+		local adornmentsInUse: number = #VisualizerCache._AdornmentInUse
+
+		--- Iterates through all the debug rays to see if they need to be cached or cleaned up
+		if adornmentsInUse > 0 then
+			for i = adornmentsInUse, 1, -1 do
+				if (os.clock() - VisualizerCache._AdornmentInUse[i].LastUse) >= DEFAULT_DEBUGGER_RAY_DURATION then
+					local adornment: AdornmentData? = table.remove(VisualizerCache._AdornmentInUse, i)
+
+					if adornment then
+						VisualizerCache:ReturnAdornment(adornment)
+					end
+				end
+			end
+		end
+	end)
+
+	--- Require all solvers
+	for castMode: string, enum: number in pairs(Hitbox.CastModes) do
+		local moduleScript: Instance? = Solvers:FindFirstChild(castMode)
+
+		if moduleScript then
+			local load = require(moduleScript)
+			solversCache[enum] = load
+		end
+	end
+end
+
+Init()
+
+return Hitbox
+</script>
+<script type="text/plain" class="shot" data-title="Server remotes: RbxUtil RemoteSignal" data-author="sleitnick" data-source="https://github.com/Sleitnick/RbxUtil" data-keys="\b(remote|server|client|network|replicat|exploit|validat|anti.?cheat)\w*">
+-- RemoteSignal
+-- Stephen Leitnick
+-- December 20, 2021
+
+local Players = game:GetService("Players")
+
+local Signal = require(script.Parent.Parent.Parent.Signal)
+local Types = require(script.Parent.Parent.Types)
+
+--[=[
+	@class RemoteSignal
+	@server
+	Created via `ServerComm:CreateSignal()`.
+]=]
+local RemoteSignal = {}
+RemoteSignal.__index = RemoteSignal
+
+--[=[
+	@within RemoteSignal
+	@interface Connection
+	.Disconnect () -> nil
+	.Connected boolean
+
+	Represents a connection.
+]=]
+
+function RemoteSignal.new(
+	parent: Instance,
+	name: string,
+	unreliable: boolean?,
+	inboundMiddleware: Types.ServerMiddleware?,
+	outboundMiddleware: Types.ServerMiddleware?
+)
+	local self = setmetatable({}, RemoteSignal)
+	self._re = if unreliable == true then Instance.new("UnreliableRemoteEvent") else Instance.new("RemoteEvent")
+	self._re.Name = name
+	self._re.Parent = parent
+	if outboundMiddleware and #outboundMiddleware > 0 then
+		self._hasOutbound = true
+		self._outbound = outboundMiddleware
+	else
+		self._hasOutbound = false
+	end
+	if inboundMiddleware and #inboundMiddleware > 0 then
+		self._directConnect = false
+		self._signal = Signal.new()
+		self._re.OnServerEvent:Connect(function(player, ...)
+			local args = table.pack(...)
+			for _, middlewareFunc in inboundMiddleware do
+				local middlewareResult = table.pack(middlewareFunc(player, args))
+				if not middlewareResult[1] then
+					return
+				end
+				args.n = #args
+			end
+			self._signal:Fire(player, table.unpack(args, 1, args.n))
+		end)
+	else
+		self._directConnect = true
+	end
+	return self
+end
+
+--[=[
+	@return boolean
+	Returns `true` if the underlying RemoteSignal is bound to an
+	UnreliableRemoteEvent object.
+]=]
+function RemoteSignal:IsUnreliable(): boolean
+	return self._re:IsA("UnreliableRemoteEvent")
+end
+
+--[=[
+	@param fn (player: Player, ...: any) -> nil -- The function to connect
+	@return Connection
+	Connect a function to the signal. Anytime a matching ClientRemoteSignal
+	on a client fires, the connected function will be invoked with the
+	arguments passed by the client.
+]=]
+function RemoteSignal:Connect(fn)
+	if self._directConnect then
+		return self._re.OnServerEvent:Connect(fn)
+	else
+		return self._signal:Connect(fn)
+	end
+end
+
+function RemoteSignal:_processOutboundMiddleware(player: Player?, ...: any)
+	if not self._hasOutbound then
+		return ...
+	end
+	local args = table.pack(...)
+	for _, middlewareFunc in self._outbound do
+		local middlewareResult = table.pack(middlewareFunc(player, args))
+		if not middlewareResult[1] then
+			return table.unpack(middlewareResult, 2, middlewareResult.n)
+		end
+		args.n = #args
+	end
+	return table.unpack(args, 1, args.n)
+end
+
+--[=[
+	@param player Player -- The target client
+	@param ... any -- Arguments passed to the client
+	Fires the signal at the specified client with any arguments.
+
+	:::note Outbound Middleware
+	All arguments pass through any outbound middleware (if any)
+	before being sent to the clients.
+	:::
+]=]
+function RemoteSignal:Fire(player: Player, ...: any)
+	self._re:FireClient(player, self:_processOutboundMiddleware(player, ...))
+end
+
+--[=[
+	@param ... any
+	Fires the signal at _all_ clients with any arguments.
+
+	:::note Outbound Middleware
+	All arguments pass through any outbound middleware (if any)
+	before being sent to the clients.
+	:::
+]=]
+function RemoteSignal:FireAll(...: any)
+	self._re:FireAllClients(self:_processOutboundMiddleware(nil, ...))
+end
+
+--[=[
+	@param ignorePlayer Player -- The client to ignore
+	@param ... any -- Arguments passed to the other clients
+	Fires the signal to all clients _except_ the specified
+	client.
+
+	:::note Outbound Middleware
+	All arguments pass through any outbound middleware (if any)
+	before being sent to the clients.
+	:::
+]=]
+function RemoteSignal:FireExcept(ignorePlayer: Player, ...: any)
+	self:FireFilter(function(plr)
+		return plr ~= ignorePlayer
+	end, ...)
+end
+
+--[=[
+	@param predicate (player: Player, argsFromFire: ...) -> boolean
+	@param ... any -- Arguments to pass to the clients (and to the predicate)
+	Fires the signal at any clients that pass the `predicate`
+	function test. This can be used to fire signals with much
+	more control logic.
+
+	:::note Outbound Middleware
+	All arguments pass through any outbound middleware (if any)
+	before being sent to the clients.
+	:::
+
+	:::caution Predicate Before Middleware
+	The arguments sent to the predicate are sent _before_ getting
+	transformed by any middleware.
+	:::
+
+	```lua
+	-- Fire signal to players of the same team:
+	remoteSignal:FireFilter(function(player)
+		return player.Team.Name == "Best Team"
+	end)
+	```
+]=]
+function RemoteSignal:FireFilter(predicate: (Player, ...any) -> boolean, ...: any)
+	for _, player in Players:GetPlayers() do
+		if predicate(player, ...) then
+			self._re:FireClient(player, self:_processOutboundMiddleware(nil, ...))
+		end
+	end
+end
+
+--[=[
+	Fires a signal at the clients within the `players` table. This is
+	useful when signals need to fire for a specific set of players.
+
+	For more complex firing, see `FireFilter`.
+
+	:::note Outbound Middleware
+	All arguments pass through any outbound middleware (if any)
+	before being sent to the clients.
+	:::
+
+	```lua
+	local players = {somePlayer1, somePlayer2, somePlayer3}
+	remoteSignal:FireFor(players, "Hello, players!")
+	```
+]=]
+function RemoteSignal:FireFor(players: { Player }, ...: any)
+	for _, player in players do
+		self._re:FireClient(player, self:_processOutboundMiddleware(nil, ...))
+	end
+end
+
+--[=[
+	Destroys the RemoteSignal object.
+]=]
+function RemoteSignal:Destroy()
+	self._re:Destroy()
+	if self._signal then
+		self._signal:Destroy()
+	end
+end
+
+return RemoteSignal
+</script>
+<script type="text/plain" class="shot" data-title="UI animation: excerpt of spr" data-author="Fractality" data-source="https://github.com/Fraktality/spr" data-keys="\b(animat|tween|spring|bounc|smooth|slid|fade)\w*">
+-- [excerpt: earlier solver code left out]
+
+	UDim = {
+		springType = LinearSpring.new,
+
+		toIntermediate = function(value)
+			return {value.Scale, value.Offset}
+		end,
+
+		fromIntermediate = function(value: {number})
+			return UDim.new(value[1], round(value[2]))
+		end,
+	},
+
+	UDim2 = {
+		springType = LinearSpring.new,
+
+		toIntermediate = function(value)
+			local x = value.X
+			local y = value.Y
+			return {x.Scale, x.Offset, y.Scale, y.Offset}
+		end,
+
+		fromIntermediate = function(value: {number})
+			return UDim2.new(value[1], round(value[2]), value[3], round(value[4]))
+		end,
+	},
+
+	Vector2 = {
+		springType = LinearSpring.new,
+
+		toIntermediate = function(value)
+			return {value.X, value.Y}
+		end,
+
+		fromIntermediate = function(value: {number})
+			return Vector2.new(value[1], value[2])
+		end,
+	},
+
+	Vector3 = typeMetadata_Vector3,
+
+	Color3 = {
+		springType = LinearSpring.new,
+		toIntermediate = rgbToLuv,
+		fromIntermediate = luvToRgb,
+	},
+
+	-- Only interpolates start and end keypoints
+	ColorSequence = {
+		springType = LinearSpring.new,
+
+		toIntermediate = function(value)
+			local keypoints = value.Keypoints
+
+			local luv0 = rgbToLuv(keypoints[1].Value)
+			local luv1 = rgbToLuv(keypoints[#keypoints].Value)
+
+			return {
+				luv0[1], luv0[2], luv0[3],
+				luv1[1], luv1[2], luv1[3],
+			}
+		end,
+
+		fromIntermediate = function(value: {})
+			return ColorSequence.new(
+				luvToRgb{value[1], value[2], value[3]},
+				luvToRgb{value[4], value[5], value[6]}
+			)
+		end,
+	},
+
+	CFrame = {
+		springType = CFrameSpring.new,
+		toIntermediate = error, -- custom (CFrameSpring)
+		fromIntermediate = error, -- custom (CFrameSpring)
+	}
+}
+
+type PropertyOverride = {
+	[string]: {
+		class: string,
+		get: (any)->(),
+		set: (any, any)->(),
+	}
+}
+
+local PSEUDO_PROPERTIES: PropertyOverride = {
+	Pivot = {
+		class = "PVInstance",
+		get = function(inst: PVInstance)
+			return inst:GetPivot()
+		end,
+		set = function(inst: PVInstance, value: CFrame)
+			inst:PivotTo(value)
+		end
+	},
+	Scale = {
+		class = "Model",
+		get = function(inst: Model)
+			return inst:GetScale()
+		end,
+		set = function(inst: Model, value: number)
+			local FLOAT_MANTISSA_MIN = 1.402e-45
+			local FLOAT_MANTISSA_MAX = 2^24
+			value = math.clamp(value, FLOAT_MANTISSA_MIN, FLOAT_MANTISSA_MAX)
+			inst:ScaleTo(value)
+		end
+	}
+}
+
+local function getProperty(instance: Instance, property: string): any
+	local override = PSEUDO_PROPERTIES[property]
+	if override and instance:IsA(override.class) then
+		return override.get(instance)
+	else
+		return (instance :: any)[property]
+	end
+end
+
+local function setProperty(instance: Instance, property: string, value: unknown)
+	local override = PSEUDO_PROPERTIES[property]
+	if override and instance:IsA(override.class) then
+		override.set(instance, value)
+	else
+		(instance :: any)[property] = value
+	end
+end
+
+-- Frame loop
+local springStates_other: {[Instance]: {[string]: any}} = {} -- {[instance] = {[property] = spring}
+local springStates_render: {[Instance]: {[string]: any}} = {} -- {[instance] = {[property] = spring}
+local completedCallbacks: {[Instance]: {()->()}} = {}
+
+local function processSprings(springStates: typeof(springStates_other), dt: number)
+	for instance, state in springStates do
+		for propName, spring in state do
+			if spring:canSleep() then
+				state[propName] = nil
+				setProperty(instance, propName, spring.rawGoal)
+			else
+				setProperty(instance, propName, spring:step(dt))
+			end
+		end
+
+		if not next(state) then
+			springStates[instance] = nil
+
+			-- trigger completed callbacks when all properties finish animating
+			local callbackList = completedCallbacks[instance]
+			if callbackList then
+				-- flush callback list before we run any callbacks in case
+				-- one of the callbacks recursively adds another callback
+				completedCallbacks[instance] = nil
+
+				for _, callback in callbackList do
+					task.spawn(callback)
+				end
+			end
+		end
+	end
+end
+
+RunService.PreSimulation:Connect(function(dt)
+	processSprings(springStates_other, dt)
+end)
+
+RunService.PostSimulation:Connect(function(dt)
+	processSprings(springStates_render, dt)
+end)
+
+local function assertType(argNum: number, fnName: string, expectedType: string, value: unknown)
+	if not expectedType:find(typeof(value)) then
+		error(`bad argument #{argNum} to {fnName} ({expectedType} expected, got {typeof(value)})`, 3)
+	end
+end
+
+-- API
+local spr = {}
+
+function spr.target(instance: Instance, dampingRatio: number, frequency: number, properties: {[string]: any})
+	if STRICT_RUNTIME_TYPES then
+		assertType(1, "spr.target", "Instance", instance)
+		assertType(2, "spr.target", "number", dampingRatio)
+		assertType(3, "spr.target", "number", frequency)
+		assertType(4, "spr.target", "table", properties)
+	end
+
+	if dampingRatio ~= dampingRatio or dampingRatio < 0 then
+		error(("expected damping ratio >= 0; got %.2f"):format(dampingRatio), 2)
+	end
+
+	if frequency ~= frequency or frequency < 0 then
+		error(("expected undamped frequency >= 0; got %.2f"):format(frequency), 2)
+	end
+
+	local targetRecord = (if instance:IsA("Camera") then springStates_render else springStates_other) :: {[Instance]: {[string]: any}}
+
+	local state = targetRecord[instance]
+	if not state then
+		state = {}
+		targetRecord[instance] = state
+	end
+
+	for propName, propTarget in properties do
+		local propValue = getProperty(instance, propName)
+
+		if STRICT_RUNTIME_TYPES and typeof(propTarget) ~= typeof(propValue) then
+			error(`bad property {propName} to spr.target ({typeof(propValue)} expected, got {typeof(propTarget)})`, 2)
+		end
+
+		-- Special case infinite frequency for an instantaneous change
+		if frequency == math.huge then
+			setProperty(instance, propName, propTarget)
+			state[propName] = nil
+			continue
+		end
+
+		local spring = state[propName]
+		if not spring then
+			local md = typeMetadata[typeof(propTarget)]
+			if not md then
+				error("unsupported type: " .. typeof(propTarget), 2)
+			end
+
+			spring = md.springType(dampingRatio, frequency, propValue, propTarget, md)
+			state[propName] = spring
+		end
+
+		spring:setGoal(propTarget)
+		spring:setDampingRatio(dampingRatio)
+		spring:setFrequency(frequency)
+	end
+
+	if not next(state) then
+		targetRecord[instance] = nil
+	end
+end
+
+function spr.stop(instance: Instance, property: string?)
+	if STRICT_RUNTIME_TYPES then
+		assertType(1, "spr.stop", "Instance", instance)
+		assertType(2, "spr.stop", "string|nil", property)
+	end
+
+	if property then
+		local state = springStates_other[instance] or springStates_render[instance]
+		if state then
+			state[property] = nil
+		end
+	else
+		springStates_other[instance] = nil
+		springStates_render[instance] = nil
+	end
+end
+
+function spr.completed(instance: Instance, callback: ()->())
+	if STRICT_RUNTIME_TYPES then
+		assertType(1, "spr.completed", "Instance", instance)
+		assertType(2, "spr.completed", "function", callback)
+	end
+
+	local callbackList = completedCallbacks[instance]
+	if callbackList then
+		table.insert(callbackList, callback)
+	else
+		completedCallbacks[instance] = {callback}
+	end
+end
+
+return table.freeze(spr)
+</script>
+<script type="text/plain" class="shot" data-title="Cleanup: excerpt of Trove" data-author="sleitnick" data-source="https://github.com/Sleitnick/RbxUtil" data-keys="\b(cleanup|clean up|leak|disconnect|respawn|destroy)\w*">
+--!strict
+
+local RunService = game:GetService("RunService")
+
+export type Trove = {
+	Extend: (self: Trove) -> Trove,
+	Clone: <T>(self: Trove, instance: T & Instance) -> T,
+	Construct: <T, A...>(self: Trove, class: Constructable<T, A...>, A...) -> T,
+	Connect: (
+		self: Trove,
+		signal: SignalLike | SignalLikeMetatable | RBXScriptSignal,
+		fn: (...any) -> ...any
+	) -> ConnectionLike | ConnectionLikeMetatable,
+	BindToRenderStep: (self: Trove, name: string, priority: number, fn: (dt: number) -> ()) -> (),
+	AddPromise: <T>(self: Trove, promise: (T & PromiseLike) | (T & PromiseLikeMetatable)) -> T,
+	Add: <T>(self: Trove, object: T & Trackable, cleanupMethod: string?) -> T,
+	Remove: <T>(self: Trove, object: T & Trackable) -> boolean,
+	Pop: <T>(self: Trove, object: T & Trackable) -> boolean,
+	Clean: (self: Trove) -> (),
+	WrapClean: (self: Trove) -> () -> (),
+	AttachToInstance: (self: Trove, instance: Instance) -> RBXScriptConnection,
+	Destroy: (self: Trove) -> (),
+}
+
+type TroveInternal = Trove & {
+	_objects: { any },
+	_cleaning: boolean,
+	_findAndRemoveFromObjects: (self: TroveInternal, object: any, cleanup: boolean) -> boolean,
+	_cleanupObject: (self: TroveInternal, object: any, cleanupMethod: string?) -> (),
+}
+
+--[=[
+	@within Trove
+	@type Trackable Instance | RBXScriptConnection | ConnectionLike | ConnectLikeMetatable | PromiseLike | PromiseLikeMetatable | thread | ((...any) -> ...any) | Destroyable | DestroyableMetatable | DestroyableLowercase | DestroyableLowercaseMetatable | Disconnectable | DisconnectableMetatable | DisconnectableLowercase | DisconnectableLowercaseMetatable | SignalLike | SignalLikeMetatable
+	Represents all trackable objects by Trove.
+]=]
+export type Trackable =
+	| Instance
+	| RBXScriptConnection
+	| ConnectionLike
+	| ConnectionLikeMetatable
+	| PromiseLike
+	| PromiseLikeMetatable
+	| thread
+	| ((...any) -> ...any)
+	| Destroyable
+	| DestroyableMetatable
+	| DestroyableLowercase
+	| DestroyableLowercaseMetatable
+	| Disconnectable
+	| DisconectableMetatable
+	| DisconnectableLowercase
+	| DisconnectableLowercaseMetatable
+	| SignalLike
+	| SignalLikeMetatable
+
+--[=[
+	@within Trove
+	@interface ConnectionLike
+	.Connected boolean
+	.Disconnect (self) -> ()
+]=]
+type ConnectionLike = {
+	Connected: boolean,
+	Disconnect: (self: ConnectionLike) -> (),
+}
+
+--[=[
+	@within Trove
+	@interface ConnectionLikeMetatable
+	.Connected boolean
+	.Disconnect (self) -> ()
+	@tag Metatable
+]=]
+type ConnectionLikeMetatable = typeof(setmetatable(
+	{},
+	{} :: { Connected: boolean, Disconnect: (self: ConnectionLikeMetatable) -> () }
+))
+
+--[=[
+	@within Trove
+	@interface SignalLike
+	.Connect (self, callback: (...any) -> ...any) -> ConnectionLike
+	.Once (self, callback: (...any) -> ...any) -> ConnectionLike
+]=]
+type SignalLike = {
+	Connect: (self: SignalLike, callback: (...any) -> ...any) -> ConnectionLike | ConnectionLikeMetatable,
+	Once: (self: SignalLike, callback: (...any) -> ...any) -> ConnectionLike | ConnectionLikeMetatable,
+}
+
+--[=[
+	@within Trove
+	@interface SignalLikeMetatable
+	.Connect (self, callback: (...any) -> ...any) -> ConnectionLike
+	.Once (self, callback: (...any) -> ...any) -> ConnectionLike
+	@tag Metatable
+]=]
+type SignalLikeMetatable = typeof(setmetatable(
+	{},
+	{} :: {
+		Connect: (self: SignalLikeMetatable, callback: (...any) -> ...any) -> ConnectionLike | ConnectionLikeMetatable,
+		Once: (self: SignalLikeMetatable, callback: (...any) -> ...any) -> ConnectionLike | ConnectionLikeMetatable,
+	}
+))
+
+--[=[
+	@within Trove
+	@interface PromiseLike
+	.getStatus (self) -> string
+	.finally (self, callback: (...any) -> ...any) -> PromiseLike
+	.cancel (self) -> ()
+]=]
+type PromiseLike = {
+	getStatus: (self: PromiseLike) -> string,
+	finally: (self: PromiseLike, callback: (...any) -> ...any) -> PromiseLike | PromiseLikeMetatable,
+	cancel: (self: PromiseLike) -> (),
+}
+
+--[=[
+	@within Trove
+	@interface PromiseLikeMetatable
+	.getStatus (self) -> string
+	.finally (self, callback: (...any) -> ...any) -> PromiseLike
+	.cancel (self) -> ()
+	@tag Metatable
+]=]
+type PromiseLikeMetatable = typeof(setmetatable(
+	{},
+	{} :: {
+		getStatus: (self: any) -> string,
+		finally: (self: PromiseLikeMetatable, callback: (...any) -> ...any) -> PromiseLike | PromiseLikeMetatable,
+		cancel: (self: PromiseLikeMetatable) -> (),
+	}
+))
+
+--[=[
+	@within Trove
+	@type Constructable { new: (A...) -> T } | (A...) -> T
+]=]
+type Constructable<T, A...> = { new: (A...) -> T } | (A...) -> T
+
+--[=[
+	@within Trove
+	@interface Destroyable
+	.Destroy (self) -> ()
+]=]
+type Destroyable = {
+	Destroy: (self: Destroyable) -> (),
+}
+
+--[=[
+	@within Trove
+	@interface DestroyableMetatable
+	.Destroy (self) -> ()
+	@tag Metatable
+]=]
+type DestroyableMetatable = typeof(setmetatable({}, {} :: { Destroy: (self: DestroyableMetatable) -> () }))
+
+--[=[
+	@within Trove
+	@interface DestroyableLowercase
+	.destroy (self) -> ()
+]=]
+type DestroyableLowercase = {
+	destroy: (self: DestroyableLowercase) -> (),
+}
+
+--[=[
+	@within Trove
+	@interface DestroyableLowercaseMetatable
+	.destroy (self) -> ()
+	@tag Metatable
+]=]
+type DestroyableLowercaseMetatable = typeof(setmetatable(
+	{},
+	{} :: { destroy: (self: DestroyableLowercaseMetatable) -> () }
+))
+
+--[=[
+	@within Trove
+	@interface Disconnectable
+	.Disconnect (self) -> ()
+]=]
+type Disconnectable = {
+	Disconnect: (self: Disconnectable) -> (),
+}
+
+--[=[
+	@within Trove
+	@interface DisconectableMetatable
+	.Disconnect (self) -> ()
+	@tag Metatable
+]=]
+type DisconectableMetatable = typeof(setmetatable({}, {} :: { Disconnect: (self: DisconectableMetatable) -> () }))
+
+--[=[
+	@within Trove
+	@interface DisconnectableLowercase
+	.disconnect (self) -> ()
+]=]
+type DisconnectableLowercase = {
+	disconnect: (self: DisconnectableLowercase) -> (),
+}
+
+--[=[
+	@within Trove
+	@interface DisconnectableLowercaseMetatable
+	.disconnect (self) -> ()
+	@tag Metatable
+]=]
+type DisconnectableLowercaseMetatable = typeof(setmetatable(
+	{},
+	{} :: { disconnect: (self: DisconnectableLowercaseMetatable) -> () }
+))
+
+local FN_MARKER = newproxy()
+local THREAD_MARKER = newproxy()
+local GENERIC_OBJECT_CLEANUP_METHODS = table.freeze({ "Destroy", "Disconnect", "destroy", "disconnect" })
+
+local function getObjectCleanupFunction(object: any, cleanupMethod: string?)
+	local t = typeof(object)
+
+	if t == "function" then
+		return FN_MARKER
+	elseif t == "thread" then
+		return THREAD_MARKER
+	end
+
+	if cleanupMethod then
+		return cleanupMethod
+	end
+
+	if t == "Instance" then
+		return "Destroy"
+	elseif t == "RBXScriptConnection" then
+		return "Disconnect"
+	elseif t == "table" then
+		for _, genericCleanupMethod in GENERIC_OBJECT_CLEANUP_METHODS do
+			if typeof(object[genericCleanupMethod]) == "function" then
+				return genericCleanupMethod
+			end
+		end
+	end
+
+	error(`failed to get cleanup function for object {t}: {object}`, 3)
+end
+
+-- [excerpt: rest of module left out]
+</script>
+<script type="text/plain" class="shot" data-title="Events and modules: GoodSignal" data-author="stravant" data-source="https://devforum.roblox.com/t/lua-signal-class-comparison-optimal-goodsignal-class/1387063" data-keys="\b(signal|event|module|class|system|framework)\w*">
+--------------------------------------------------------------------------------
+--               Batched Yield-Safe Signal Implementation                     --
+-- This is a Signal class which has effectively identical behavior to a       --
+-- normal RBXScriptSignal, with the only difference being a couple extra      --
+-- stack frames at the bottom of the stack trace when an error is thrown.     --
+-- This implementation caches runner coroutines, so the ability to yield in   --
+-- the signal handlers comes at minimal extra cost over a naive signal        --
+-- implementation that either always or never spawns a thread.                --
+--                                                                            --
+-- API:                                                                       --
+--   local Signal = require(THIS MODULE)                                      --
+--   local sig = Signal.new()                                                 --
+--   local connection = sig:Connect(function(arg1, arg2, ...) ... end)        --
+--   sig:Fire(arg1, arg2, ...)                                                --
+--   connection:Disconnect()                                                  --
+--   sig:DisconnectAll()                                                      --
+--   local arg1, arg2, ... = sig:Wait()                                       --
+--                                                                            --
+-- Licence:                                                                   --
+--   Licenced under the MIT licence.                                          --
+--                                                                            --
+-- Authors:                                                                   --
+--   stravant - July 31st, 2021 - Created the file.                           --
+--------------------------------------------------------------------------------
+--!nocheck
+
+-- The currently idle thread to run the next handler on
+local freeRunnerThread = nil
+
+-- Function which acquires the currently idle handler runner thread, runs the
+-- function fn on it, and then releases the thread, returning it to being the
+-- currently idle one.
+-- If there was a currently idle runner thread already, that's okay, that old
+-- one will just get thrown and eventually GCed.
+local function acquireRunnerThreadAndCallEventHandler(fn, ...)
+	local acquiredRunnerThread = freeRunnerThread
+	freeRunnerThread = nil
+	fn(...)
+	-- The handler finished running, this runner thread is free again.
+	freeRunnerThread = acquiredRunnerThread
+end
+
+-- Coroutine runner that we create coroutines of. The coroutine can be
+-- repeatedly resumed with functions to run followed by the argument to run
+-- them with.
+local function runEventHandlerInFreeThread()
+	-- Note: We cannot use the initial set of arguments passed to
+	-- runEventHandlerInFreeThread for a call to the handler, because those
+	-- arguments would stay on the stack for the duration of the thread's
+	-- existence, temporarily leaking references. Without access to raw bytecode
+	-- there's no way for us to clear the "..." references from the stack.
+	while true do
+		acquireRunnerThreadAndCallEventHandler(coroutine.yield())
+	end
+end
+
+-- Connection class
+local Connection = {}
+Connection.__index = Connection
+
+function Connection.new(signal, fn)
+	return setmetatable({
+		_connected = true,
+		_signal = signal,
+		_fn = fn,
+		_next = false,
+	}, Connection)
+end
+
+function Connection:Disconnect()
+	self._connected = false
+
+	-- Unhook the node, but DON'T clear it. That way any fire calls that are
+	-- currently sitting on this node will be able to iterate forwards off of
+	-- it, but any subsequent fire calls will not hit it, and it will be GCed
+	-- when no more fire calls are sitting on it.
+	if self._signal._handlerListHead == self then
+		self._signal._handlerListHead = self._next
+	else
+		local prev = self._signal._handlerListHead
+		while prev and prev._next ~= self do
+			prev = prev._next
+		end
+		if prev then
+			prev._next = self._next
+		end
+	end
+end
+
+-- Make Connection strict
+setmetatable(Connection, {
+	__index = function(_, key)
+		error(("Attempt to get Connection::%s (not a valid member)"):format(tostring(key)), 2)
+	end,
+	__newindex = function(_, key)
+		error(("Attempt to set Connection::%s (not a valid member)"):format(tostring(key)), 2)
+	end,
+})
+
+export type Connection = {
+	Disconnect: (self: Connection) -> (),
+}
+
+export type Signal<T...> = {
+	Connect: (self: Signal<T...>, callback: (T...) -> ()) -> Connection,
+	Once: (self: Signal<T...>, callback: (T...) -> ()) -> Connection,
+	Fire: (self: Signal<T...>, T...) -> (),
+	Wait: (self: Signal<T...>) -> T...,
+}
+
+-- Signal class
+local Signal = {}
+Signal.__index = Signal
+
+function Signal.new<T...>(): Signal<T...>
+	return setmetatable({
+		_handlerListHead = false,
+	}, Signal) :: any
+end
+
+function Signal:Connect(fn)
+	local connection = Connection.new(self, fn)
+	if self._handlerListHead then
+		connection._next = self._handlerListHead
+		self._handlerListHead = connection
+	else
+		self._handlerListHead = connection
+	end
+	return connection
+end
+
+-- Disconnect all handlers. Since we use a linked list it suffices to clear the
+-- reference to the head handler.
+function Signal:DisconnectAll()
+	self._handlerListHead = false
+end
+
+-- Signal:Fire(...) implemented by running the handler functions on the
+-- coRunnerThread, and any time the resulting thread yielded without returning
+-- to us, that means that it yielded to the Roblox scheduler and has been taken
+-- over by Roblox scheduling, meaning we have to make a new coroutine runner.
+function Signal:Fire(...)
+	local item = self._handlerListHead
+	while item do
+		if item._connected then
+			if not freeRunnerThread then
+				freeRunnerThread = coroutine.create(runEventHandlerInFreeThread)
+				-- Get the freeRunnerThread to the first yield
+				coroutine.resume(freeRunnerThread)
+			end
+			task.spawn(freeRunnerThread, item._fn, ...)
+		end
+		item = item._next
+	end
+end
+
+-- Implement Signal:Wait() in terms of a temporary connection using
+-- a Signal:Connect() which disconnects itself.
+function Signal:Wait()
+	local waitingCoroutine = coroutine.running()
+	local cn
+	cn = self:Connect(function(...)
+		cn:Disconnect()
+		task.spawn(waitingCoroutine, ...)
+	end)
+	return coroutine.yield()
+end
+
+-- Implement Signal:Once() in terms of a connection which disconnects
+-- itself before running the handler.
+function Signal:Once(fn)
+	local cn
+	cn = self:Connect(function(...)
+		if cn._connected then
+			cn:Disconnect()
+		end
+		fn(...)
+	end)
+	return cn
+end
+
+-- Make signal strict
+setmetatable(Signal, {
+	__index = function(_, key)
+		error(("Attempt to get Signal::%s (not a valid member)"):format(tostring(key)), 2)
+	end,
+	__newindex = function(_, key)
+		error(("Attempt to set Signal::%s (not a valid member)"):format(tostring(key)), 2)
+	end,
+})
+
+return Signal
+</script>
+<!-- licences of the example code above; not sent to the model -->
+<script type="text/plain" id="licences">
+=== Server remotes: RbxUtil RemoteSignal (sleitnick) ===
+Copyright © 2026 Stephen Leitnick
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the “Software”), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+
+=== UI animation: excerpt of spr (Fractality) ===
+MIT License
+
+Copyright (c) 2023 Fractality
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+
+=== TopbarPlus (ForeverHD), source: https://github.com/1ForeverHD/TopbarPlus ===
+TopbarPlus Credit
+==================================
+By using TopbarPlus in your experience or application, you agree to either:
+	1. Keep Attribute unchanged, or
+	2. To credit TopbarPlus in your experience's description, or in a devforum
+	   post linked from your experience's description.
+
+
+Supporting TopbarPlus
+==================================
+If your experience has reached 100+ CCU at any point while using TopbarPlus,
+please consider a one-time donation of your choice (as little as 5 Robux) at:
+https://www.roblox.com/games/106966695720565/Try-HD-Admin
+
+It only ever needs to be made once, not per experience. Top donators may soon be
+featured within the HD Admin panel. Donations are really appreciated and help fund
+the continued development of HD Admin and its open source projects like TopbarPlus.
+This is a request, not a condition of this licence.
+
+
+Mozilla Public License Version 2.0
+==================================
+
+1. Definitions
+--------------
+
+1.1. "Contributor"
+    means each individual or legal entity that creates, contributes to
+    the creation of, or owns Covered Software.
+
+1.2. "Contributor Version"
+    means the combination of the Contributions of others (if any) used
+    by a Contributor and that particular Contributor's Contribution.
+
+1.3. "Contribution"
+    means Covered Software of a particular Contributor.
+
+1.4. "Covered Software"
+    means Source Code Form to which the initial Contributor has attached
+    the notice in Exhibit A, the Executable Form of such Source Code
+    Form, and Modifications of such Source Code Form, in each case
+    including portions thereof.
+
+1.5. "Incompatible With Secondary Licenses"
+    means
+
+    (a) that the initial Contributor has attached the notice described
+        in Exhibit B to the Covered Software; or
+
+    (b) that the Covered Software was made available under the terms of
+        version 1.1 or earlier of the License, but not also under the
+        terms of a Secondary License.
+
+1.6. "Executable Form"
+    means any form of the work other than Source Code Form.
+
+1.7. "Larger Work"
+    means a work that combines Covered Software with other material, in
+    a separate file or files, that is not Covered Software.
+
+1.8. "License"
+    means this document.
+
+1.9. "Licensable"
+    means having the right to grant, to the maximum extent possible,
+    whether at the time of the initial grant or subsequently, any and
+    all of the rights conveyed by this License.
+
+1.10. "Modifications"
+    means any of the following:
+
+    (a) any file in Source Code Form that results from an addition to,
+        deletion from, or modification of the contents of Covered
+        Software; or
+
+    (b) any new file in Source Code Form that contains any Covered
+        Software.
+
+1.11. "Patent Claims" of a Contributor
+    means any patent claim(s), including without limitation, method,
+    process, and apparatus claims, in any patent Licensable by such
+    Contributor that would be infringed, but for the grant of the
+    License, by the making, using, selling, offering for sale, having
+    made, import, or transfer of either its Contributions or its
+    Contributor Version.
+
+1.12. "Secondary License"
+    means either the GNU General Public License, Version 2.0, the GNU
+    Lesser General Public License, Version 2.1, the GNU Affero General
+    Public License, Version 3.0, or any later versions of those
+    licenses.
+
+1.13. "Source Code Form"
+    means the form of the work preferred for making modifications.
+
+1.14. "You" (or "Your")
+    means an individual or a legal entity exercising rights under this
+    License. For legal entities, "You" includes any entity that
+    controls, is controlled by, or is under common control with You. For
+    purposes of this definition, "control" means (a) the power, direct
+    or indirect, to cause the direction or management of such entity,
+    whether by contract or otherwise, or (b) ownership of more than
+    fifty percent (50%) of the outstanding shares or beneficial
+    ownership of such entity.
+
+2. License Grants and Conditions
+--------------------------------
+
+2.1. Grants
+
+Each Contributor hereby grants You a world-wide, royalty-free,
+non-exclusive license:
+
+(a) under intellectual property rights (other than patent or trademark)
+    Licensable by such Contributor to use, reproduce, make available,
+    modify, display, perform, distribute, and otherwise exploit its
+    Contributions, either on an unmodified basis, with Modifications, or
+    as part of a Larger Work; and
+
+(b) under Patent Claims of such Contributor to make, use, sell, offer
+    for sale, have made, import, and otherwise transfer either its
+    Contributions or its Contributor Version.
+
+2.2. Effective Date
+
+The licenses granted in Section 2.1 with respect to any Contribution
+become effective for each Contribution on the date the Contributor first
+distributes such Contribution.
+
+2.3. Limitations on Grant Scope
+
+The licenses granted in this Section 2 are the only rights granted under
+this License. No additional rights or licenses will be implied from the
+distribution or licensing of Covered Software under this License.
+Notwithstanding Section 2.1(b) above, no patent license is granted by a
+Contributor:
+
+(a) for any code that a Contributor has removed from Covered Software;
+    or
+
+(b) for infringements caused by: (i) Your and any other third party's
+    modifications of Covered Software, or (ii) the combination of its
+    Contributions with other software (except as part of its Contributor
+    Version); or
+
+(c) under Patent Claims infringed by Covered Software in the absence of
+    its Contributions.
+
+This License does not grant any rights in the trademarks, service marks,
+or logos of any Contributor (except as may be necessary to comply with
+the notice requirements in Section 3.4).
+
+2.4. Subsequent Licenses
+
+No Contributor makes additional grants as a result of Your choice to
+distribute the Covered Software under a subsequent version of this
+License (see Section 10.2) or under the terms of a Secondary License (if
+permitted under the terms of Section 3.3).
+
+2.5. Representation
+
+Each Contributor represents that the Contributor believes its
+Contributions are its original creation(s) or it has sufficient rights
+to grant the rights to its Contributions conveyed by this License.
+
+2.6. Fair Use
+
+This License is not intended to limit any rights You have under
+applicable copyright doctrines of fair use, fair dealing, or other
+equivalents.
+
+2.7. Conditions
+
+Sections 3.1, 3.2, 3.3, and 3.4 are conditions of the licenses granted
+in Section 2.1.
+
+3. Responsibilities
+-------------------
+
+3.1. Distribution of Source Form
+
+All distribution of Covered Software in Source Code Form, including any
+Modifications that You create or to which You contribute, must be under
+the terms of this License. You must inform recipients that the Source
+Code Form of the Covered Software is governed by the terms of this
+License, and how they can obtain a copy of this License. You may not
+attempt to alter or restrict the recipients' rights in the Source Code
+Form.
+
+3.2. Distribution of Executable Form
+
+If You distribute Covered Software in Executable Form then:
+
+(a) such Covered Software must also be made available in Source Code
+    Form, as described in Section 3.1, and You must inform recipients of
+    the Executable Form how they can obtain a copy of such Source Code
+    Form by reasonable means in a timely manner, at a charge no more
+    than the cost of distribution to the recipient; and
+
+(b) You may distribute such Executable Form under the terms of this
+    License, or sublicense it under different terms, provided that the
+    license for the Executable Form does not attempt to limit or alter
+    the recipients' rights in the Source Code Form under this License.
+
+3.3. Distribution of a Larger Work
+
+You may create and distribute a Larger Work under terms of Your choice,
+provided that You also comply with the requirements of this License for
+the Covered Software. If the Larger Work is a combination of Covered
+Software with a work governed by one or more Secondary Licenses, and the
+Covered Software is not Incompatible With Secondary Licenses, this
+License permits You to additionally distribute such Covered Software
+under the terms of such Secondary License(s), so that the recipient of
+the Larger Work may, at their option, further distribute the Covered
+Software under the terms of either this License or such Secondary
+License(s).
+
+3.4. Notices
+
+You may not remove or alter the substance of any license notices
+(including copyright notices, patent notices, disclaimers of warranty,
+or limitations of liability) contained within the Source Code Form of
+the Covered Software, except that You may alter any license notices to
+the extent required to remedy known factual inaccuracies.
+
+3.5. Application of Additional Terms
+
+You may choose to offer, and to charge a fee for, warranty, support,
+indemnity or liability obligations to one or more recipients of Covered
+Software. However, You may do so only on Your own behalf, and not on
+behalf of any Contributor. You must make it absolutely clear that any
+such warranty, support, indemnity, or liability obligation is offered by
+You alone, and You hereby agree to indemnify every Contributor for any
+liability incurred by such Contributor as a result of warranty, support,
+indemnity or liability terms You offer. You may include additional
+disclaimers of warranty and limitations of liability specific to any
+jurisdiction.
+
+4. Inability to Comply Due to Statute or Regulation
+---------------------------------------------------
+
+If it is impossible for You to comply with any of the terms of this
+License with respect to some or all of the Covered Software due to
+statute, judicial order, or regulation then You must: (a) comply with
+the terms of this License to the maximum extent possible; and (b)
+describe the limitations and the code they affect. Such description must
+be placed in a text file included with all distributions of the Covered
+Software under this License. Except to the extent prohibited by statute
+or regulation, such description must be sufficiently detailed for a
+recipient of ordinary skill to be able to understand it.
+
+5. Termination
+--------------
+
+5.1. The rights granted under this License will terminate automatically
+if You fail to comply with any of its terms. However, if You become
+compliant, then the rights granted under this License from a particular
+Contributor are reinstated (a) provisionally, unless and until such
+Contributor explicitly and finally terminates Your grants, and (b) on an
+ongoing basis, if such Contributor fails to notify You of the
+non-compliance by some reasonable means prior to 60 days after You have
+come back into compliance. Moreover, Your grants from a particular
+Contributor are reinstated on an ongoing basis if such Contributor
+notifies You of the non-compliance by some reasonable means, this is the
+first time You have received notice of non-compliance with this License
+from such Contributor, and You become compliant prior to 30 days after
+Your receipt of the notice.
+
+5.2. If You initiate litigation against any entity by asserting a patent
+infringement claim (excluding declaratory judgment actions,
+counter-claims, and cross-claims) alleging that a Contributor Version
+directly or indirectly infringes any patent, then the rights granted to
+You by any and all Contributors for the Covered Software under Section
+2.1 of this License shall terminate.
+
+5.3. In the event of termination under Sections 5.1 or 5.2 above, all
+end user license agreements (excluding distributors and resellers) which
+have been validly granted by You or Your distributors under this License
+prior to termination shall survive termination.
+
+************************************************************************
+*                                                                      *
+*  6. Disclaimer of Warranty                                           *
+*  -------------------------                                           *
+*                                                                      *
+*  Covered Software is provided under this License on an "as is"       *
+*  basis, without warranty of any kind, either expressed, implied, or  *
+*  statutory, including, without limitation, warranties that the       *
+*  Covered Software is free of defects, merchantable, fit for a        *
+*  particular purpose or non-infringing. The entire risk as to the     *
+*  quality and performance of the Covered Software is with You.        *
+*  Should any Covered Software prove defective in any respect, You     *
+*  (not any Contributor) assume the cost of any necessary servicing,   *
+*  repair, or correction. This disclaimer of warranty constitutes an   *
+*  essential part of this License. No use of any Covered Software is   *
+*  authorized under this License except under this disclaimer.         *
+*                                                                      *
+************************************************************************
+
+************************************************************************
+*                                                                      *
+*  7. Limitation of Liability                                          *
+*  --------------------------                                          *
+*                                                                      *
+*  Under no circumstances and under no legal theory, whether tort      *
+*  (including negligence), contract, or otherwise, shall any           *
+*  Contributor, or anyone who distributes Covered Software as          *
+*  permitted above, be liable to You for any direct, indirect,         *
+*  special, incidental, or consequential damages of any character      *
+*  including, without limitation, damages for lost profits, loss of    *
+*  goodwill, work stoppage, computer failure or malfunction, or any    *
+*  and all other commercial damages or losses, even if such party      *
+*  shall have been informed of the possibility of such damages. This   *
+*  limitation of liability shall not apply to liability for death or   *
+*  personal injury resulting from such party's negligence to the       *
+*  extent applicable law prohibits such limitation. Some               *
+*  jurisdictions do not allow the exclusion or limitation of           *
+*  incidental or consequential damages, so this exclusion and          *
+*  limitation may not apply to You.                                    *
+*                                                                      *
+************************************************************************
+
+8. Litigation
+-------------
+
+Any litigation relating to this License may be brought only in the
+courts of a jurisdiction where the defendant maintains its principal
+place of business and such litigation shall be governed by laws of that
+jurisdiction, without reference to its conflict-of-law provisions.
+Nothing in this Section shall prevent a party's ability to bring
+cross-claims or counter-claims.
+
+9. Miscellaneous
+----------------
+
+This License represents the complete agreement concerning the subject
+matter hereof. If any provision of this License is held to be
+unenforceable, such provision shall be reformed only to the extent
+necessary to make it enforceable. Any law or regulation which provides
+that the language of a contract shall be construed against the drafter
+shall not be used to construe this License against a Contributor.
+
+10. Versions of the License
+---------------------------
+
+10.1. New Versions
+
+Mozilla Foundation is the license steward. Except as provided in Section
+10.3, no one other than the license steward has the right to modify or
+publish new versions of this License. Each version will be given a
+distinguishing version number.
+
+10.2. Effect of New Versions
+
+You may distribute the Covered Software under the terms of the version
+of the License under which You originally received the Covered Software,
+or under the terms of any subsequent version published by the license
+steward.
+
+10.3. Modified Versions
+
+If you create software not governed by this License, and you want to
+create a new license for such software, you may create and use a
+modified version of this License if you rename the license and remove
+any references to the name of the license steward (except to note that
+such modified license differs from this License).
+
+10.4. Distributing Source Code Form that is Incompatible With Secondary
+Licenses
+
+If You choose to distribute Source Code Form that is Incompatible With
+Secondary Licenses under the terms of this version of the License, the
+notice described in Exhibit B of this License must be attached.
+
+Exhibit A - Source Code Form License Notice
+-------------------------------------------
+
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at http://mozilla.org/MPL/2.0/.
+
+If it is not possible or desirable to put the notice in a particular
+file, then You may include the notice in a location (such as a LICENSE
+file in a relevant directory) where a recipient would be likely to look
+for such a notice.
+
+You may add additional accurate notices of copyright ownership.
+
+Exhibit B - "Incompatible With Secondary Licenses" Notice
+---------------------------------------------------------
+
+  This Source Code Form is "Incompatible With Secondary Licenses", as
+  defined by the Mozilla Public License, v. 2.0.
+
+
+=== Player data: excerpt of ProfileStore (loleris) ===
+                                 Apache License
+                           Version 2.0, January 2004
+                        http://www.apache.org/licenses/
+
+   TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION
+
+   1. Definitions.
+
+      "License" shall mean the terms and conditions for use, reproduction,
+      and distribution as defined by Sections 1 through 9 of this document.
+
+      "Licensor" shall mean the copyright owner or entity authorized by
+      the copyright owner that is granting the License.
+
+      "Legal Entity" shall mean the union of the acting entity and all
+      other entities that control, are controlled by, or are under common
+      control with that entity. For the purposes of this definition,
+      "control" means (i) the power, direct or indirect, to cause the
+      direction or management of such entity, whether by contract or
+      otherwise, or (ii) ownership of fifty percent (50%) or more of the
+      outstanding shares, or (iii) beneficial ownership of such entity.
+
+      "You" (or "Your") shall mean an individual or Legal Entity
+      exercising permissions granted by this License.
+
+      "Source" form shall mean the preferred form for making modifications,
+      including but not limited to software source code, documentation
+      source, and configuration files.
+
+      "Object" form shall mean any form resulting from mechanical
+      transformation or translation of a Source form, including but
+      not limited to compiled object code, generated documentation,
+      and conversions to other media types.
+
+      "Work" shall mean the work of authorship, whether in Source or
+      Object form, made available under the License, as indicated by a
+      copyright notice that is included in or attached to the work
+      (an example is provided in the Appendix below).
+
+      "Derivative Works" shall mean any work, whether in Source or Object
+      form, that is based on (or derived from) the Work and for which the
+      editorial revisions, annotations, elaborations, or other modifications
+      represent, as a whole, an original work of authorship. For the purposes
+      of this License, Derivative Works shall not include works that remain
+      separable from, or merely link (or bind by name) to the interfaces of,
+      the Work and Derivative Works thereof.
+
+      "Contribution" shall mean any work of authorship, including
+      the original version of the Work and any modifications or additions
+      to that Work or Derivative Works thereof, that is intentionally
+      submitted to Licensor for inclusion in the Work by the copyright owner
+      or by an individual or Legal Entity authorized to submit on behalf of
+      the copyright owner. For the purposes of this definition, "submitted"
+      means any form of electronic, verbal, or written communication sent
+      to the Licensor or its representatives, including but not limited to
+      communication on electronic mailing lists, source code control systems,
+      and issue tracking systems that are managed by, or on behalf of, the
+      Licensor for the purpose of discussing and improving the Work, but
+      excluding communication that is conspicuously marked or otherwise
+      designated in writing by the copyright owner as "Not a Contribution."
+
+      "Contributor" shall mean Licensor and any individual or Legal Entity
+      on behalf of whom a Contribution has been received by Licensor and
+      subsequently incorporated within the Work.
+
+   2. Grant of Copyright License. Subject to the terms and conditions of
+      this License, each Contributor hereby grants to You a perpetual,
+      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+      copyright license to reproduce, prepare Derivative Works of,
+      publicly display, publicly perform, sublicense, and distribute the
+      Work and such Derivative Works in Source or Object form.
+
+   3. Grant of Patent License. Subject to the terms and conditions of
+      this License, each Contributor hereby grants to You a perpetual,
+      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+      (except as stated in this section) patent license to make, have made,
+      use, offer to sell, sell, import, and otherwise transfer the Work,
+      where such license applies only to those patent claims licensable
+      by such Contributor that are necessarily infringed by their
+      Contribution(s) alone or by combination of their Contribution(s)
+      with the Work to which such Contribution(s) was submitted. If You
+      institute patent litigation against any entity (including a
+      cross-claim or counterclaim in a lawsuit) alleging that the Work
+      or a Contribution incorporated within the Work constitutes direct
+      or contributory patent infringement, then any patent licenses
+      granted to You under this License for that Work shall terminate
+      as of the date such litigation is filed.
+
+   4. Redistribution. You may reproduce and distribute copies of the
+      Work or Derivative Works thereof in any medium, with or without
+      modifications, and in Source or Object form, provided that You
+      meet the following conditions:
+
+      (a) You must give any other recipients of the Work or
+          Derivative Works a copy of this License; and
+
+      (b) You must cause any modified files to carry prominent notices
+          stating that You changed the files; and
+
+      (c) You must retain, in the Source form of any Derivative Works
+          that You distribute, all copyright, patent, trademark, and
+          attribution notices from the Source form of the Work,
+          excluding those notices that do not pertain to any part of
+          the Derivative Works; and
+
+      (d) If the Work includes a "NOTICE" text file as part of its
+          distribution, then any Derivative Works that You distribute must
+          include a readable copy of the attribution notices contained
+          within such NOTICE file, excluding those notices that do not
+          pertain to any part of the Derivative Works, in at least one
+          of the following places: within a NOTICE text file distributed
+          as part of the Derivative Works; within the Source form or
+          documentation, if provided along with the Derivative Works; or,
+          within a display generated by the Derivative Works, if and
+          wherever such third-party notices normally appear. The contents
+          of the NOTICE file are for informational purposes only and
+          do not modify the License. You may add Your own attribution
+          notices within Derivative Works that You distribute, alongside
+          or as an addendum to the NOTICE text from the Work, provided
+          that such additional attribution notices cannot be construed
+          as modifying the License.
+
+      You may add Your own copyright statement to Your modifications and
+      may provide additional or different license terms and conditions
+      for use, reproduction, or distribution of Your modifications, or
+      for any such Derivative Works as a whole, provided Your use,
+      reproduction, and distribution of the Work otherwise complies with
+      the conditions stated in this License.
+
+   5. Submission of Contributions. Unless You explicitly state otherwise,
+      any Contribution intentionally submitted for inclusion in the Work
+      by You to the Licensor shall be under the terms and conditions of
+      this License, without any additional terms or conditions.
+      Notwithstanding the above, nothing herein shall supersede or modify
+      the terms of any separate license agreement you may have executed
+      with Licensor regarding such Contributions.
+
+   6. Trademarks. This License does not grant permission to use the trade
+      names, trademarks, service marks, or product names of the Licensor,
+      except as required for reasonable and customary use in describing the
+      origin of the Work and reproducing the content of the NOTICE file.
+
+   7. Disclaimer of Warranty. Unless required by applicable law or
+      agreed to in writing, Licensor provides the Work (and each
+      Contributor provides its Contributions) on an "AS IS" BASIS,
+      WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or
+      implied, including, without limitation, any warranties or conditions
+      of TITLE, NON-INFRINGEMENT, MERCHANTABILITY, or FITNESS FOR A
+      PARTICULAR PURPOSE. You are solely responsible for determining the
+      appropriateness of using or redistributing the Work and assume any
+      risks associated with Your exercise of permissions under this License.
+
+   8. Limitation of Liability. In no event and under no legal theory,
+      whether in tort (including negligence), contract, or otherwise,
+      unless required by applicable law (such as deliberate and grossly
+      negligent acts) or agreed to in writing, shall any Contributor be
+      liable to You for damages, including any direct, indirect, special,
+      incidental, or consequential damages of any character arising as a
+      result of this License or out of the use or inability to use the
+      Work (including but not limited to damages for loss of goodwill,
+      work stoppage, computer failure or malfunction, or any and all
+      other commercial damages or losses), even if such Contributor
+      has been advised of the possibility of such damages.
+
+   9. Accepting Warranty or Additional Liability. While redistributing
+      the Work or Derivative Works thereof, You may choose to offer,
+      and charge a fee for, acceptance of support, warranty, indemnity,
+      or other liability obligations and/or rights consistent with this
+      License. However, in accepting such obligations, You may act only
+      on Your own behalf and on Your sole responsibility, not on behalf
+      of any other Contributor, and only if You agree to indemnify,
+      defend, and hold each Contributor harmless for any liability
+      incurred by, or claims asserted against, such Contributor by reason
+      of your accepting any such warranty or additional liability.
+
+   END OF TERMS AND CONDITIONS
+
+   APPENDIX: How to apply the Apache License to your work.
+
+      To apply the Apache License to your work, attach the following
+      boilerplate notice, with the fields enclosed by brackets "[]"
+      replaced with your own identifying information. (Don't include
+      the brackets!)  The text should be enclosed in the appropriate
+      comment syntax for the file format. We also recommend that a
+      file or class name and description of purpose be included on the
+      same "printed page" as the copyright notice for easier
+      identification within third-party archives.
+
+   Copyright [yyyy] [name of copyright owner]
+
+   Licensed under the Apache License, Version 2.0 (the "License");
+   you may not use this file except in compliance with the License.
+   You may obtain a copy of the License at
+
+       http://www.apache.org/licenses/LICENSE-2.0
+
+   Unless required by applicable law or agreed to in writing, software
+   distributed under the License is distributed on an "AS IS" BASIS,
+   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+   See the License for the specific language governing permissions and
+   limitations under the License.
+
+
+=== NPC pathfinding: SimplePath (grayzcale) ===
+MIT License
+
+Copyright (c) 2023 grayzcale
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+
+=== Melee hit detection: RaycastHitbox HitboxCaster (Swordphin123) ===
+MIT License
+
+Copyright (c) 2019 Swordphin123
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+
+=== Events and modules: GoodSignal (stravant) ===
+MIT License
+
+Copyright (c) 2021 Mark Langen
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+
+</script>
 <script>
 const $=s=>document.querySelector(s), CUBIC={id:'deepseek/deepseek-v4.1-flash-1214',name:'Cubic 26.27',reason:true,ctx:1048576};
 const store={get:k=>{try{return localStorage.getItem(k)}catch{return null}},set:(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch{}}};
@@ -443,6 +3306,14 @@ function merge(out,fix){
     out=out.replace(FENCE,(block,lang,old)=>nameOf(old)!==n?block:done?'':(done=true,'```lua\n'+src+'```'));
     if(!done)out+='\n\n```lua\n'+src+'```'}
   return out}
+// few-shot prompting: the examples that best match the request ride along with the system prompt
+const SHOTS=[...document.querySelectorAll('script.shot')].map(e=>({...e.dataset,code:e.textContent.trim()}));
+function shots(text){
+  const picked=SHOTS.map(s=>({s,n:(text.match(new RegExp(s.keys,'gi'))||[]).length})).filter(x=>x.n).sort((a,b)=>b.n-a.n).slice(0,2);
+  if(!picked.length)return'';
+  return'\n\n<examples>\nReal open-source Roblox code by experienced developers. Before writing, silently study the FIRST example, then write as its developer would. Match its comment habits (how often, how long, tone, capitals, section headers), how it names variables, functions and tables, its spacing, and how it orders and shapes a file. This replaces the naming and comment rules above. The rules above still win on current APIs, security, bugs and output format. If the project files already have their own style, follow the project instead. Write your own logic and comments: do not paste these modules, copy their credit lines, require them or assume they are in the project unless the person asks for that library.\n'
+    +picked.map(({s})=>`<example title="${s.title}" author="${s.author}" source="${s.source}">\n${s.code}\n</example>`).join('\n')+'\n</examples>';
+}
 function context(user){
   const ws=project([...history,user]),past=[];let room=240000;
   for(let i=history.length-1;i>=0&&room>0;i--){const m=history[i];
@@ -451,7 +3322,7 @@ function context(user){
   while(past[0]?.role==='assistant')past.shift();
   const code=[...ws].map(([n,src])=>'=== '+n+' ===\n```\n'+src+'\n```').join('\n');
   const tree=count(root)>root.length?'\n\n[Project hierarchy]\n'+asText(root,0):'';
-  return{ws,messages:[{role:'system',content:system()},...past,{role:'user',content:(code?'[Current project files]\n'+code+'\n\n[Request]\n':'')+user.content+tree}]}}
+  return{ws,messages:[{role:'system',content:system()+shots((history.findLast(m=>m.role==='user')?.content||'')+'\n'+user.content)},...past,{role:'user',content:(code?'[Current project files]\n'+code+'\n\n[Request]\n':'')+user.content+tree}]}}
 // holds the reply back briefly, then pours it out fast
 function pacer(paint){let text='',n=0,timer=null,waiting=[];const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
   const tick=()=>{n=Math.min(text.length,n+Math.max(40,Math.ceil((text.length-n)*.35)));paint(text.slice(0,n));
@@ -660,7 +3531,7 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last
   flakes=flakes.filter(f=>{const py=f.y;f.y+=f.v*dt;f.x+=Math.sin(now/900+f.p)*12*dt;const i=col(f.x);
     if(i>=0&&i<N){const top=box.top-pile[i];if(py<=top&&f.y>top){for(let k=-2;k<=2;k++){const j=i+k;if(j>=0&&j<N)pile[j]=Math.min(SHAPE[j]+2,pile[j]+(3-Math.abs(k))*.35)}return false}}
     dot(f.x,f.y,f.r,'#ffffff40');return f.y<H});
-  const R=24,X=i=>box.left+i*box.width/(N-1);
+  const R=32,X=i=>box.left+i*box.width/(N-1);
   const rim=x=>{const d=Math.min(x-box.left,box.right-x);return box.top+(d<R?R-Math.sqrt(Math.max(0,R*R-(R-d)**2)):0)};
   const curve=pts=>{for(let k=1;k<pts.length;k++){const a=pts[k-1],b=pts[k];g.quadraticCurveTo(a[0],a[1],(a[0]+b[0])/2,(a[1]+b[1])/2)}g.lineTo(...pts[pts.length-1])};
   g.fillStyle='#fff';
