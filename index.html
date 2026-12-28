@@ -2159,7 +2159,7 @@ end
 
 -- [excerpt: rest of module left out]
 </script>
-<script type="text/plain" class="shot" data-title="Events and modules: GoodSignal" data-author="stravant" data-source="https://devforum.roblox.com/t/lua-signal-class-comparison-optimal-goodsignal-class/1387063" data-keys="\b(signal|event|module|class|system|framework)\w*">
+<script type="text/plain" class="shot" data-title="Events and modules: GoodSignal" data-author="stravant" data-source="https://devforum.roblox.com/t/lua-signal-class-comparison-optimal-goodsignal-class/1387063" data-keys="\b(signal|event)\w*">
 --------------------------------------------------------------------------------
 --               Batched Yield-Safe Signal Implementation                     --
 -- This is a Signal class which has effectively identical behavior to a       --
@@ -3308,10 +3308,12 @@ function merge(out,fix){
   return out}
 // few-shot prompting: the examples that best match the request ride along with the system prompt
 const SHOTS=[...document.querySelectorAll('script.shot')].map(e=>({...e.dataset,code:e.textContent.trim()}));
-function shots(text){
+function shots(text,latest=text){
+  if(/^\s*(hi+|hello|hey|yo|thanks?|thank you|salamat|kumusta)\b[^\n]{0,15}$/i.test(latest))return'';
   const picked=SHOTS.map(s=>({s,n:(text.match(new RegExp(s.keys,'gi'))||[]).length})).filter(x=>x.n).sort((a,b)=>b.n-a.n).slice(0,2);
-  if(!picked.length)return'';
-  return'\n\n<examples>\nReal open-source Roblox code by experienced developers. Before writing, silently study the FIRST example, then write as its developer would. Match its comment habits (how often, how long, tone, capitals, section headers), how it names variables, functions and tables, its spacing, and how it orders and shapes a file. This replaces the naming and comment rules above. The rules above still win on current APIs, security, bugs and output format. If the project files already have their own style, follow the project instead. Write your own logic and comments: do not paste these modules, copy their credit lines, require them or assume they are in the project unless the person asks for that library.\n'
+  // nothing matched: SimplePath is a complete system, so it is the default model to build from
+  if(!picked.length){const s=SHOTS.find(x=>x.title.includes('SimplePath'));if(!s)return'';picked.push({s})}
+  return'\n\n<examples>\nReal open-source Roblox code by experienced developers. Before writing, silently study the FIRST example, then write as its developer would. Match its comment habits (how often, how long, tone, capitals, section headers), how it names variables, functions and tables, its spacing, and how it orders and shapes a file. Build the system the way that developer builds theirs too: how responsibilities are split, where state and settings live, how constructors and public methods are shaped, how edge cases and errors are handled, and how things are cleaned up. Do this for every new script or system, even on a different topic, sized to what was asked. This replaces the naming, comment and design-simplicity rules above. The server still owns state and validates the client, and a bug fix changes only what is needed. The rules above still win on current APIs, security, bugs and output format. If the project files already have their own style, follow the project instead. Write your own logic and comments: do not paste these modules, copy their credit lines, require them or assume they are in the project unless the person asks for that library.\n'
     +picked.map(({s})=>`<example title="${s.title}" author="${s.author}" source="${s.source}">\n${s.code}\n</example>`).join('\n')+'\n</examples>';
 }
 function context(user){
@@ -3322,7 +3324,7 @@ function context(user){
   while(past[0]?.role==='assistant')past.shift();
   const code=[...ws].map(([n,src])=>'=== '+n+' ===\n```\n'+src+'\n```').join('\n');
   const tree=count(root)>root.length?'\n\n[Project hierarchy]\n'+asText(root,0):'';
-  return{ws,messages:[{role:'system',content:system()+shots((history.findLast(m=>m.role==='user')?.content||'')+'\n'+user.content)},...past,{role:'user',content:(code?'[Current project files]\n'+code+'\n\n[Request]\n':'')+user.content+tree}]}}
+  return{ws,messages:[{role:'system',content:system()+shots((history.findLast(m=>m.role==='user')?.content||'')+'\n'+user.content,user.content)},...past,{role:'user',content:(code?'[Current project files]\n'+code+'\n\n[Request]\n':'')+user.content+tree}]}}
 // holds the reply back briefly, then pours it out fast
 function pacer(paint){let text='',n=0,timer=null,waiting=[];const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
   const tick=()=>{n=Math.min(text.length,n+Math.max(40,Math.ceil((text.length-n)*.35)));paint(text.slice(0,n));
